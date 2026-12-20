@@ -1,0 +1,435 @@
+"""LLM-assisted regression test prioritizer with strict validation and audit logging."""
+
+from __future__ import annotations
+
+import ast
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import time
+from typing import Callable
+
+import requests
+
+from .diff_parser import DiffResult
+from .rule_prioritizer import PrioritizationResult
+
+
+_DEFAULT_MODELS = {
+    "gemini": "gemini-2.5-flash",
+    "deepseek": "deepseek-chat",
+    "openai": "gpt-4o-mini",
+    "mock": "mock-model",
+}
+
+# Approximate per-1M token pricing (USD) used for budget tracking.
+_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "gemini-2.5-flash": (0.30, 2.50),
+    "gemini-2.0-flash": (0.10, 0.40),
+    "deepseek-chat": (0.27, 1.10),
+    "gpt-4o-mini": (0.15, 0.60),
+    "mock-model": (0.0, 0.0),
+}
+
+_FENCE_RE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
+
+
+@dataclass
+class LLMConfig:
+    """Configuration for an LLM prioritization call."""
+
+    provider: str = "gemini"
+    model: str | None = None
+    api_key: str | None = None
+    base_url: str | None = None
+    temperature: float = 0.0
+    max_tokens: int = 2048
+    timeout_sec: float = 30.0
+    max_diff_chars: int = 6000
+    max_test_snippet_chars: int = 400
+    max_candidates_in_prompt: int = 40
+    audit_dir: Path | None = None
+
+    @property
+    def resolved_model(self) -> str:
+        return self.model or _DEFAULT_MODELS.get(self.provider, "unknown")
+
+
+@dataclass
+class LLMResponse:
+    """Raw response metadata returned by a provider adapter."""
+
+    text: str
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+def estimate_cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float:
+    in_rate, out_rate = _PRICING_PER_1M.get(model, (0.0, 0.0))
+    return round((prompt_tokens * in_rate + completion_tokens * out_rate) / 1_000_000.0, 8)
+
+
+def _extract_test_snippet(repo_path: Path | None, nodeid: str, max_chars: int) -> str:
+    """Best-effort extraction of the test function source code without running tests."""
+    if repo_path is None or "::" not in nodeid:
+        return ""
+    parts = nodeid.split("::")
+    rel_file = parts[0]
+    func_part = parts[-1].split("[", 1)[0]
+    class_part = parts[-2] if len(parts) >= 3 else None
+
+    file_path = repo_path / rel_file
+    if not file_path.is_file():
+        return ""
+    try:
+        source = file_path.read_text(encoding="utf-8", errors="replace")
+        tree = ast.parse(source)
+    except (OSError, SyntaxError):
+        return ""
+
+    target_node = None
+    if class_part:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name == class_part:
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == func_part:
+                        target_node = item
+                        break
+    else:
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_part:
+                target_node = node
+                break
+
+    if target_node is None:
+        return ""
+    lines = source.splitlines()
+    start = max(0, target_node.lineno - 1)
+    end = getattr(target_node, "end_lineno", start + 15) or (start + 15)
+    snippet = "\n".join(lines[start:end]).strip()
+    if len(snippet) > max_chars:
+        snippet = snippet[:max_chars] + "\n..."
+    return snippet
+
+
+def build_prompt(
+    diff: DiffResult,
+    candidates: list[str],
+    rule_scores: dict[str, int],
+    repo_path: Path | None = None,
+    config: LLMConfig | None = None,
+) -> tuple[str, list[str]]:
+    """Build prompt text containing diff + candidate tests (never failure results).
+
+    Returns ``(prompt_text, prompt_candidates)``.
+    """
+    cfg = config or LLMConfig()
+    prompt_candidates = candidates[: cfg.max_candidates_in_prompt]
+
+    diff_text = diff.raw_diff.strip()
+    if len(diff_text) > cfg.max_diff_chars:
+        diff_text = diff_text[: cfg.max_diff_chars] + "\n... [diff truncated]"
+
+    candidate_blocks: list[str] = []
+    for idx, nodeid in enumerate(prompt_candidates, start=1):
+        score = rule_scores.get(nodeid, 0)
+        snippet = _extract_test_snippet(repo_path, nodeid, cfg.max_test_snippet_chars)
+        block = f"{idx}. `{nodeid}` (covered_changed_lines={score})"
+        if snippet:
+            block += f"\n```python\n{snippet}\n```"
+        candidate_blocks.append(block)
+
+    candidates_section = "\n".join(candidate_blocks)
+    prompt = (
+        "You are a software testing expert performing regression test prioritization.\n"
+        "Given the git diff (showing a code change reverted/modified relative to baseline) "
+        "and the list of candidate pytest tests that executed the changed lines, rank the "
+        "candidate tests in descending likelihood of detecting a regression bug introduced "
+        "by this change.\n\n"
+        "Rules:\n"
+        "1. Return ONLY a valid JSON object with keys `ordered_tests` (list of exact nodeids "
+        "from the candidate list) and `reasons` (object mapping each nodeid to a short reason).\n"
+        "2. Use ONLY exact test nodeids from the candidate list below. Do NOT invent new names.\n"
+        "3. Do NOT include markdown prose outside the JSON.\n\n"
+        "=== GIT DIFF ===\n"
+        f"{diff_text}\n\n"
+        "=== CANDIDATE TESTS ===\n"
+        f"{candidates_section}\n\n"
+        "=== EXPECTED JSON SCHEMA ===\n"
+        '{"ordered_tests": ["<nodeid_1>", "<nodeid_2>"], '
+        '"reasons": {"<nodeid_1>": "short reason"}}'
+    )
+    return prompt, prompt_candidates
+
+
+def _strip_code_fence(text: str) -> str:
+    stripped = text.strip()
+    match = _FENCE_RE.match(stripped)
+    return match.group(1).strip() if match else stripped
+
+
+def validate_and_parse_response(
+    raw_text: str,
+    allowed_candidates: list[str],
+    all_candidates_rule_order: list[str],
+    all_tests: list[str],
+) -> tuple[list[str], dict[str, str]]:
+    """Validate LLM JSON output strictly; raise ValueError on any violation."""
+    cleaned = _strip_code_fence(raw_text)
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid_json: {exc}") from exc
+
+    if not isinstance(data, dict):
+        raise ValueError("invalid_json: root must be an object")
+
+    ordered = data.get("ordered_tests")
+    if not isinstance(ordered, list) or not ordered:
+        raise ValueError("invalid_format: ordered_tests must be a non-empty list")
+
+    if not all(isinstance(item, str) for item in ordered):
+        raise ValueError("invalid_format: ordered_tests entries must be strings")
+
+    allowed_set = set(allowed_candidates)
+    unknown = [item for item in ordered if item not in allowed_set]
+    if unknown:
+        raise ValueError(f"unknown_test_names: {unknown[:3]}")
+
+    # Deduplicate while preserving LLM order.
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for item in ordered:
+        if item not in seen:
+            seen.add(item)
+            deduped.append(item)
+
+    # Append omitted candidates in rule order, then non-candidates in original order.
+    for cand in all_candidates_rule_order:
+        if cand not in seen:
+            seen.add(cand)
+            deduped.append(cand)
+
+    final_order = list(deduped)
+    for test in all_tests:
+        if test not in seen:
+            seen.add(test)
+            final_order.append(test)
+
+    raw_reasons = data.get("reasons", {})
+    reasons: dict[str, str] = {}
+    if isinstance(raw_reasons, dict):
+        for k, v in raw_reasons.items():
+            if isinstance(k, str) and k in allowed_set and isinstance(v, str):
+                reasons[k] = v
+
+    return final_order, reasons
+
+
+def _call_gemini(prompt: str, config: LLMConfig) -> LLMResponse:
+    api_key = config.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("missing_api_key: GEMINI_API_KEY not set")
+    model = config.resolved_model
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": config.temperature,
+            "maxOutputTokens": config.max_tokens,
+            "responseMimeType": "application/json",
+        },
+    }
+    resp = requests.post(
+        url,
+        params={"key": api_key},
+        json=payload,
+        timeout=config.timeout_sec,
+    )
+    resp.raise_for_status()
+    body = resp.json()
+    try:
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError(f"unexpected_gemini_response: {exc}") from exc
+    usage = body.get("usageMetadata", {})
+    return LLMResponse(
+        text=text,
+        prompt_tokens=int(usage.get("promptTokenCount", 0)),
+        completion_tokens=int(usage.get("candidatesTokenCount", 0)),
+    )
+
+
+def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
+    if config.provider == "deepseek":
+        api_key = config.api_key or os.environ.get("DEEPSEEK_API_KEY")
+        base_url = (config.base_url or "https://api.deepseek.com/v1").rstrip("/")
+        if not api_key:
+            raise RuntimeError("missing_api_key: DEEPSEEK_API_KEY not set")
+    else:
+        api_key = config.api_key or os.environ.get("OPENAI_API_KEY", "")
+        base_url = (config.base_url or "https://api.openai.com/v1").rstrip("/")
+        if not api_key and "localhost" not in base_url and "127.0.0.1" not in base_url:
+            raise RuntimeError("missing_api_key: OPENAI_API_KEY not set")
+
+    url = f"{base_url}/chat/completions"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    payload = {
+        "model": config.resolved_model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": config.temperature,
+        "max_tokens": config.max_tokens,
+    }
+    resp = requests.post(url, headers=headers, json=payload, timeout=config.timeout_sec)
+    resp.raise_for_status()
+    body = resp.json()
+    try:
+        text = body["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError(f"unexpected_openai_response: {exc}") from exc
+    usage = body.get("usage", {})
+    return LLMResponse(
+        text=text,
+        prompt_tokens=int(usage.get("prompt_tokens", 0)),
+        completion_tokens=int(usage.get("completion_tokens", 0)),
+    )
+
+
+def _save_audit_log(audit_dir: Path, record: dict) -> str:
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
+    out_path = audit_dir / f"llm_call_{ts}.json"
+    out_path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+    return str(out_path)
+
+
+def prioritize_by_llm(
+    diff: DiffResult,
+    rule_result: PrioritizationResult,
+    all_tests: list[str],
+    config: LLMConfig | None = None,
+    repo_path: Path | None = None,
+    mock_fn: Callable[[str], str | LLMResponse] | None = None,
+) -> PrioritizationResult:
+    """Prioritize candidate tests using an LLM, falling back to rule order on any error."""
+    cfg = config or LLMConfig()
+    candidates = rule_result.candidates
+
+    # If rule prioritization produced no candidates, skip LLM call and return fallback directly.
+    if not candidates:
+        return PrioritizationResult(
+            strategy="llm",
+            ordered_tests=list(rule_result.ordered_tests),
+            candidates=[],
+            scores=dict(rule_result.scores),
+            reasons=dict(rule_result.reasons),
+            latency_sec=0.0,
+            fallback_used=True,
+            fallback_reason=rule_result.fallback_reason or "no_candidates",
+        )
+
+    prompt, prompt_candidates = build_prompt(
+        diff=diff,
+        candidates=candidates,
+        rule_scores=rule_result.scores,
+        repo_path=repo_path,
+        config=cfg,
+    )
+
+    t0 = time.perf_counter()
+    raw_text = ""
+    prompt_tokens = 0
+    completion_tokens = 0
+    fallback_used = False
+    fallback_reason = ""
+    final_order = list(rule_result.ordered_tests)
+    reasons = dict(rule_result.reasons)
+
+    try:
+        if cfg.provider == "mock" or mock_fn is not None:
+            if mock_fn is None:
+                raise RuntimeError("mock_fn is required when provider='mock'")
+            resp = mock_fn(prompt)
+            if isinstance(resp, LLMResponse):
+                raw_text = resp.text
+                prompt_tokens = resp.prompt_tokens
+                completion_tokens = resp.completion_tokens
+            else:
+                raw_text = str(resp)
+        elif cfg.provider == "gemini":
+            llm_resp = _call_gemini(prompt, cfg)
+            raw_text = llm_resp.text
+            prompt_tokens = llm_resp.prompt_tokens
+            completion_tokens = llm_resp.completion_tokens
+        elif cfg.provider in ("deepseek", "openai"):
+            llm_resp = _call_openai_compatible(prompt, cfg)
+            raw_text = llm_resp.text
+            prompt_tokens = llm_resp.prompt_tokens
+            completion_tokens = llm_resp.completion_tokens
+        else:
+            raise ValueError(f"unsupported_provider: {cfg.provider}")
+
+        final_order, llm_reasons = validate_and_parse_response(
+            raw_text=raw_text,
+            allowed_candidates=prompt_candidates,
+            all_candidates_rule_order=candidates,
+            all_tests=all_tests,
+        )
+        reasons = llm_reasons
+    except requests.Timeout as exc:
+        fallback_used = True
+        fallback_reason = f"timeout: {exc}"
+    except requests.RequestException as exc:
+        fallback_used = True
+        fallback_reason = f"http_error: {exc}"
+    except (ValueError, RuntimeError, TimeoutError) as exc:
+        fallback_used = True
+        fallback_reason = str(exc)
+
+    latency_sec = round(time.perf_counter() - t0, 6)
+    cost_usd = estimate_cost_usd(cfg.resolved_model, prompt_tokens, completion_tokens)
+
+    audit_log_path: str | None = None
+    if cfg.audit_dir is not None:
+        audit_record = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "provider": cfg.provider,
+            "model": cfg.resolved_model,
+            "params": {
+                "temperature": cfg.temperature,
+                "max_tokens": cfg.max_tokens,
+                "timeout_sec": cfg.timeout_sec,
+            },
+            "prompt": prompt,
+            "raw_response": raw_text,
+            "parsed_order_head": final_order[:20],
+            "reasons": reasons,
+            "latency_sec": latency_sec,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "estimated_cost_usd": cost_usd,
+            "fallback_used": fallback_used,
+            "fallback_reason": fallback_reason,
+        }
+        audit_log_path = _save_audit_log(Path(cfg.audit_dir), audit_record)
+
+    return PrioritizationResult(
+        strategy="llm",
+        ordered_tests=final_order,
+        candidates=list(candidates),
+        scores=dict(rule_result.scores),
+        reasons=reasons,
+        latency_sec=latency_sec,
+        fallback_used=fallback_used,
+        fallback_reason=fallback_reason,
+        audit_log_path=audit_log_path,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        estimated_cost_usd=cost_usd,
+    )

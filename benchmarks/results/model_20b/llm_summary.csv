@@ -1,0 +1,13 @@
+case_id,short_commit,subject,changed_code_lines,total_tests,total_failures,candidate_count,coverage_build_time_sec,strategy,first_fail_rank_median,first_fail_rank_min,first_fail_rank_max,ttff_sec_median,ttff_sec_min,ttff_sec_max,top5_ratio_median,apfd_median,missed_failures_median,total_cost_usd,any_fallback
+tomlkit_01_cb9cb4c,cb9cb4c,fix: write the underlying characters of str subclasses in dumps() (#726),6,822,3,131,5.7849,llm,1.0,1.0,1.0,4.827434,3.814686,41.199321,1.0,0.998175,0.0,0.0020745,False
+tomlkit_02_ce90030,ce90030,fix: decode bytes strictly as UTF-8 when parsing (#721),5,817,1,621,3.5092,llm,2.0,2.0,2.0,30.375342,27.861372,32.497487,1.0,0.998164,0.0,0.00120905,False
+tomlkit_03_0bfd751,0bfd751,Reject non-ASCII digits in numbers (#728),4,815,5,416,3.5909,llm,1.0,1.0,1.0,17.986006,7.554372,25.44678,1.0,0.996933,0.0,0.00109365,False
+tomlkit_04_87fc86a,87fc86a,Fix invalid TOML after deleting a nested dotted key in an inline table (#732),23,809,5,82,3.6234,llm,16.0,16.0,16.0,26.447359,22.775443,31.6019,0.0,0.978368,0.0,0.0017047,False
+tomlkit_05_f91f20c,f91f20c,fix: support out-of-order table header after dotted keys (#632) (#717),19,802,1,22,3.663,llm,16.0,16.0,16.0,17.163327,1.967313,29.31919,0.0,0.980673,0.0,0.0007156,False
+tomlkit_06_543fcef,543fcef,Sort parsed documents recursively with sort_keys (#617),98,801,2,211,3.6802,llm,1.0,1.0,1.0,3.517895,0.484403,15.231677,1.0,0.998752,0.0,0.0007205,True
+tomlkit_07_2eacdcb,2eacdcb,Allow table setdefault calls without an explicit default (#710),1,798,8,0,4.1815,llm,523.0,523.0,523.0,0.685738,0.678567,0.712003,0.0,0.340852,8.0,0.0,True
+tomlkit_08_1c551e5,1c551e5,fix: implement __deepcopy__ on Container and Table to avoid RecursionError (#714) (#716),51,790,1,206,4.5055,llm,32.0,32.0,33.0,5.937628,5.846073,8.961695,0.0,0.960127,0.0,0.00074865,True
+tomlkit_09_63853a9,63853a9,Reject non-table array-of-tables assignments before mutation (#712),7,789,20,32,4.1581,llm,1.0,1.0,1.0,1.657075,1.611769,6.063528,0.25,0.985108,0.0,0.0005679,False
+tomlkit_10_7133174,7133174,Speed up key lookups and replacements in tables (#704),18,769,1,477,4.351,llm,36.0,36.0,36.0,15.694007,5.34113,37.391564,0.0,0.953836,0.0,0.0,True
+tomlkit_11_7bf7284,7bf7284,Keep sorted TOML arrays in sync with serialized values (#644),8,758,3,3,3.7327,llm,1.0,1.0,1.0,1.547603,1.268605,6.963672,1.0,0.998021,0.0,0.00038935,False
+tomlkit_12_d41d237,d41d237,Fix array-of-tables slice assignment serialization (#631),6,754,10,12,3.8203,llm,1.0,1.0,1.0,1.720526,1.606136,4.288858,0.5,0.992573,0.0,0.0006787,False

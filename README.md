@@ -71,24 +71,26 @@ rtp-tool benchmark --repo /path/to/target_repo --strategy rule --coverage-map co
 │   ├── llm_prioritizer.py          # LLM 排序 (格式檢查 / fallback / log)
 │   ├── metrics.py                  # APFD / first fail rank / TTFF / Top-5
 │   └── cli.py                      # CLI 入口
-├── tests/                          # EP / BVA / fault injection / CLI / E2E (38 passed, 94% coverage)
-└── benchmarks/                     # TOMLKit bug-fix commit 搜尋與比較實驗腳本
+├── tests/                          # EP / BVA / Hypothesis PBT / fault injection / CLI / E2E (45 passed, 94% coverage)
+└── benchmarks/                     # TOMLKit bug-fix commit 搜尋、雙模型對照、RRF 與 Wilcoxon 檢定腳本
 ```
 
 ## TOMLKit 實驗結果摘要
 
 從 `python-poetry/tomlkit` 挑了 12 個獨立的 bug-fix commit 做測試，確認修正版 `C` 全部通過、只把 `tomlkit/` 撤回 `C~1` 後有測試失敗
-每個案例每組跑 3 次，LLM 用 Groq `openai/gpt-oss-120b` (`temperature=0.0`，最多送 120 個候選測試，回傳 `ordered_ids` 編號)
+每個案例每組跑 3 次，比較 `original`、`rule`、`llm` (Groq `gpt-oss-20b` 跟 `gpt-oss-120b`)，以及 `hybrid RRF` (Rule + LLM-120B)
 
-| 策略 | Mean APFD | Median APFD | Median First-Fail Rank | Median TTFF (s) | LLM Fallback |
+| 策略 | Mean APFD | Median APFD | Median First-Fail Rank | Median TTFF (s) | LLM Fallback (of 36) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `original` | 0.4570 | 0.5292 | 356.5 | — | — |
 | `rule` | 0.8999 | 0.9878 | 4.0 | 0.267s | — |
-| `llm` (`gpt-oss-120b`) | 0.9318 | 0.9922 | 1.5 | 6.984s | 0 / 33 |
+| `llm` (`gpt-oss-20b`) | 0.9318 | 0.9888 | 1.5 | 5.383s | 10/36 (含 3 次 no_candidates) |
+| `llm` (`gpt-oss-120b`) | 0.9318 | 0.9922 | 1.5 | 6.984s | 3/36 (僅 no_candidates) |
+| `hybrid RRF` (k=60) | 0.9263 | 0.9882 | 4.0 | — | — |
 
-- 在 `#01 cb9cb4c` 跟 `#02 ce90030` 兩個候選測試很多的案例裡，`rule` 分別排 128 跟 212，LLM 排到第 1 跟第 2 名，Top-5 ratio 從 0% 變成 100%
-- `#07 2eacdcb` 只改了 1 行 function signature，沒有踩到 coverage line，工具直接走 `no_candidates` fallback 並跳過 LLM 呼叫
-- 33 次呼叫共用 120,150 tokens，在 Groq free tier 花費 `$0`，按一般商業價格估計約 `$0.0312 USD`
+- Wilcoxon signed-rank test (n=12): `rule` / `llm_120b` / `rrf` 對 `original` 都是 `W/T/L = 11/1/0, p = 0.0010`；`llm_120b` 對 `rule` 是 `W/T/L = 3/5/4, p = 0.8125` (n=12 下未達統計顯著)
+- `hybrid RRF` 把 `#04` 從 LLM 的 16 名救回第 1 名 (APFD `0.9784 → 0.9954`)，同時把 `#01` / `#02` 從 `128` / `212` 往前拉到 `31` / `41`，對 `rule` 的排名退步次數最少 (`W/T/L = 2/9/1`)
+- `20B` 跟 `120B` 的 mean APFD 一樣 (`0.9318`)，token 省 21% (`95,080` vs `120,150`)，但有候選案例的 fallback 多了 7 次 (`7/33` vs `0/33`)
 - 因為 TOMLKit 整套測試不到 1 秒就能跑完，加上 API 等待時間後 LLM 的 TTFF 反而比較慢。如果是單測很慢的 integration / E2E 測試套件會比較適合用 LLM 排序
 
 詳細測試策略請看 [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md)

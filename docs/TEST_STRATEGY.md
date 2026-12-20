@@ -54,8 +54,16 @@ Group 29 / Category 4 (Testing Tool Development) / `rtp-tool`
 | 候選超過上限 | `N = 151 > max_count` | 保留前一半 rule 順序，另一半依 diff 關鍵字補進來 | `test_select_prompt_candidates_promotes_lexical_matches` |
 | APFD 分母 | `n=0` 或 `m=0` | 回傳 `None`，不會除以零 | `test_compute_apfd_exact_formula` |
 
-## 5. Fault Injection & CI
+## 5. Property-Based Testing (Hypothesis)
+
+除了手寫 EP / BVA 之外，另用 `Hypothesis` 在 `tests/test_properties_hypothesis.py` 自動產生隨機輸入檢查不變量 (invariants):
+- `diff_parser` 收到任意 Unicode 字串都不會 crash，且分類與行號恆合法
+- `rule_prioritizer` 輸出永遠是完整排列 (不重複、不遺漏)，candidate 分數單調非遞增且固定排在最前面
+- `metrics.compute_apfd` 結果恆在 `[0.0, 1.0]`，把失敗全移到最前面得到的 APFD 必定大於等於原本結果
+- `hybrid_prioritizer.prioritize_by_rrf` 輸出永遠是完整排列，當 rule 跟 LLM 都把同一個測試排第 1 名時，融合結果一定維持第 1 名
+
+## 6. Fault Injection & CI
 
 - 模擬過的錯誤包含: malformed JSON、unknown test name、out-of-range ID、empty list、`requests.Timeout`、`requests.ConnectionError`、missing API key、unsupported provider
 - GitHub Actions 設定在 `.github/workflows/ci.yml`，每次 push / PR 到 `main` 會在 Ubuntu Python 3.12 跑 `coverage run --source=rtp_tool -m pytest -v` 跟 `coverage report -m --fail-under=85`
-- 目前結果: 38 passed, 0 failed，總 line coverage 94% (`rule_prioritizer.py` 100%, `metrics.py` 98%, `pytest_runner.py` 96%, `coverage_mapper.py` 95%, `diff_parser.py` 94%, `cli.py` 94%, `llm_prioritizer.py` 91%)
+- 目前結果: 45 passed, 0 failed，總 line coverage 94% (`rule_prioritizer.py` 100%, `hybrid_prioritizer.py` 100%, `metrics.py` 98%, `pytest_runner.py` 96%, `coverage_mapper.py` 95%, `diff_parser.py` 94%, `cli.py` 94%, `llm_prioritizer.py` 91%)

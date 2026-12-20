@@ -202,6 +202,59 @@ def fig4_top5_and_tokens(cases: list[dict], out_path: Path) -> None:
     plt.close(fig)
 
 
+def fig5_model_and_rrf(stats_data: dict, out_path: Path) -> None:
+    rows = stats_data["cases"]
+    orig_apfd = statistics.mean(r["original_apfd"] for r in rows)
+    rule_apfd = statistics.mean(r["rule_apfd"] for r in rows)
+    l20_apfd = statistics.mean(r["llm_20b_apfd"] for r in rows)
+    l120_apfd = statistics.mean(r["llm_120b_apfd"] for r in rows)
+    rrf_apfd = statistics.mean(r["rrf_apfd"] for r in rows)
+
+    labels = ["original", "rule", "llm 20B", "llm 120B", "hybrid RRF"]
+    apfds = [orig_apfd, rule_apfd, l20_apfd, l120_apfd, rrf_apfd]
+    bar_colors = [COLORS["original"], COLORS["rule"], "#475569", COLORS["llm"], "#0E7490"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.1), dpi=300, facecolor="#FFFFFF")
+
+    b = ax1.bar(labels, apfds, width=0.58, color=bar_colors)
+    ax1.set_ylim(0, 1.08)
+    ax1.set_ylabel("Mean APFD (n=12 cases)", fontsize=9.8, color="#1E293B")
+    ax1.set_title("(a) Mean APFD across strategies", fontsize=11, fontweight="bold", color="#0F172A")
+    _style_ax(ax1)
+    for bar, v in zip(b, apfds):
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.02, f"{v:.4f}", ha="center", fontsize=8.2, color="#1E293B", fontweight="bold")
+
+    # Panel (b): Key case comparison showing RRF rescue on #04 and partial gain on #01/#02
+    sel_ids = ["tomlkit_01_cb9cb4c", "tomlkit_02_ce90030", "tomlkit_04_87fc86a"]
+    sel_labels = ["#01\ncb9cb4c", "#02\nce90030", "#04\n87fc86a"]
+    by_id = {r["case_id"]: r for r in rows}
+    x = np.arange(len(sel_ids))
+    w = 0.25
+    r_rk = [by_id[k]["rule_rank"] for k in sel_ids]
+    l_rk = [by_id[k]["llm_120b_rank"] for k in sel_ids]
+    f_rk = [by_id[k]["rrf_rank"] for k in sel_ids]
+
+    ax2.bar(x - w, r_rk, width=w, label="rule", color=COLORS["rule"])
+    ax2.bar(x, l_rk, width=w, label="llm 120B", color=COLORS["llm"])
+    ax2.bar(x + w, f_rk, width=w, label="hybrid RRF", color="#0E7490")
+    ax2.set_yscale("log")
+    ax2.set_ylim(0.7, 500)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(sel_labels, fontsize=9)
+    ax2.set_ylabel("First-Fail Rank (log scale)", fontsize=9.8, color="#1E293B")
+    ax2.set_title("(b) Rank trade-off on #01, #02, #04", fontsize=11, fontweight="bold", color="#0F172A")
+    _style_ax(ax2)
+    ax2.legend(frameon=False, fontsize=8.8, ncol=3, loc="upper right")
+    for xi, (rv, lv, fv) in enumerate(zip(r_rk, l_rk, f_rk)):
+        ax2.text(xi - w, rv * 1.15, f"{int(rv)}", ha="center", fontsize=7.4, color=COLORS["rule"])
+        ax2.text(xi, lv * 1.15, f"{int(lv)}", ha="center", fontsize=7.4, color=COLORS["llm"])
+        ax2.text(xi + w, fv * 1.15, f"{int(fv)}", ha="center", fontsize=7.4, color="#0E7490", fontweight="bold")
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=300, facecolor="#FFFFFF")
+    plt.close(fig)
+
+
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
     data = json.loads((root / "benchmarks" / "results" / "original_rule_llm_summary.json").read_text(encoding="utf-8"))
@@ -213,7 +266,11 @@ def main() -> int:
     fig2_apfd_comparison(cases, out_dir / "fig2_apfd_comparison.png")
     fig3_ttff_breakdown(cases, out_dir / "fig3_ttff_breakdown.png")
     fig4_top5_and_tokens(cases, out_dir / "fig4_top5_and_tokens.png")
-    print(f"Generated 4 minimalist figures in {out_dir}")
+    stats_path = root / "benchmarks" / "results" / "stats_rrf_20b_summary.json"
+    if stats_path.is_file():
+        stats_data = json.loads(stats_path.read_text(encoding="utf-8"))
+        fig5_model_and_rrf(stats_data, out_dir / "fig5_model_and_rrf.png")
+    print(f"Generated minimalist figures in {out_dir}")
     return 0
 
 

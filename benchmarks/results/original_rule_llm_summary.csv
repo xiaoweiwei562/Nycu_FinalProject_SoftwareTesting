@@ -1,0 +1,37 @@
+case_id,short_commit,subject,changed_code_lines,total_tests,total_failures,candidate_count,coverage_build_time_sec,strategy,first_fail_rank_median,first_fail_rank_min,first_fail_rank_max,ttff_sec_median,ttff_sec_min,ttff_sec_max,top5_ratio_median,apfd_median,missed_failures_median,total_cost_usd,any_fallback
+tomlkit_01_cb9cb4c,cb9cb4c,fix: write the underlying characters of str subclasses in dumps() (#726),6,822,3,131,4.5704,original,811.0,811.0,811.0,0.995528,0.943906,1.005073,0.0,0.011963,3.0,0.0,False
+tomlkit_01_cb9cb4c,cb9cb4c,fix: write the underlying characters of str subclasses in dumps() (#726),6,822,3,131,4.5704,rule,128.0,128.0,128.0,0.296455,0.295818,0.299092,0.0,0.843674,0.0,0.0,False
+tomlkit_01_cb9cb4c,cb9cb4c,fix: write the underlying characters of str subclasses in dumps() (#726),6,822,3,131,4.5704,llm,1.0,1.0,1.0,11.334082,2.090902,17.384529,1.0,0.998175,0.0,0.0030999,False
+tomlkit_02_ce90030,ce90030,fix: decode bytes strictly as UTF-8 when parsing (#721),5,817,1,621,3.423,original,304.0,304.0,304.0,0.479653,0.47093,0.489563,0.0,0.628519,1.0,0.0,False
+tomlkit_02_ce90030,ce90030,fix: decode bytes strictly as UTF-8 when parsing (#721),5,817,1,621,3.423,rule,212.0,212.0,212.0,0.441231,0.422004,0.44594,0.0,0.741126,0.0,0.0,False
+tomlkit_02_ce90030,ce90030,fix: decode bytes strictly as UTF-8 when parsing (#721),5,817,1,621,3.423,llm,2.0,2.0,2.0,20.413875,10.735833,25.425,1.0,0.998164,0.0,0.00334395,False
+tomlkit_03_0bfd751,0bfd751,Reject non-ASCII digits in numbers (#728),4,815,5,416,3.8995,original,634.0,634.0,634.0,0.804715,0.794833,0.811192,0.0,0.220245,5.0,0.0,False
+tomlkit_03_0bfd751,0bfd751,Reject non-ASCII digits in numbers (#728),4,815,5,416,3.8995,rule,1.0,1.0,1.0,0.199298,0.199024,0.200552,1.0,0.996933,0.0,0.0,False
+tomlkit_03_0bfd751,0bfd751,Reject non-ASCII digits in numbers (#728),4,815,5,416,3.8995,llm,1.0,1.0,1.0,23.135356,5.874875,25.848909,1.0,0.996933,0.0,0.00341595,False
+tomlkit_04_87fc86a,87fc86a,Fix invalid TOML after deleting a nested dotted key in an inline table (#732),23,809,5,82,3.9166,original,499.0,499.0,499.0,0.790573,0.788214,0.794214,0.0,0.381335,5.0,0.0,False
+tomlkit_04_87fc86a,87fc86a,Fix invalid TOML after deleting a nested dotted key in an inline table (#732),23,809,5,82,3.9166,rule,1.0,1.0,1.0,0.32674,0.306263,0.328284,1.0,0.99691,0.0,0.0,False
+tomlkit_04_87fc86a,87fc86a,Fix invalid TOML after deleting a nested dotted key in an inline table (#732),23,809,5,82,3.9166,llm,16.0,16.0,16.0,2.634891,2.491759,26.981724,0.0,0.978368,0.0,0.0031029,False
+tomlkit_05_f91f20c,f91f20c,fix: support out-of-order table header after dotted keys (#632) (#717),19,802,1,22,4.4011,original,678.0,678.0,678.0,0.942477,0.937501,0.950445,0.0,0.155237,1.0,0.0,False
+tomlkit_05_f91f20c,f91f20c,fix: support out-of-order table header after dotted keys (#632) (#717),19,802,1,22,4.4011,rule,7.0,7.0,7.0,0.275398,0.274769,0.275968,0.0,0.991895,0.0,0.0,False
+tomlkit_05_f91f20c,f91f20c,fix: support out-of-order table header after dotted keys (#632) (#717),19,802,1,22,4.4011,llm,7.0,7.0,7.0,2.247507,1.940621,2.258721,0.0,0.991895,0.0,0.0023196,False
+tomlkit_06_543fcef,543fcef,Sort parsed documents recursively with sort_keys (#617),98,801,2,211,4.0681,original,54.0,54.0,54.0,0.300756,0.300717,0.304504,0.0,0.932584,2.0,0.0,False
+tomlkit_06_543fcef,543fcef,Sort parsed documents recursively with sort_keys (#617),98,801,2,211,4.0681,rule,1.0,1.0,1.0,0.202221,0.201391,0.204337,1.0,0.998752,0.0,0.0,False
+tomlkit_06_543fcef,543fcef,Sort parsed documents recursively with sort_keys (#617),98,801,2,211,4.0681,llm,1.0,1.0,1.0,11.472811,1.967902,26.753015,1.0,0.998752,0.0,0.0036483,False
+tomlkit_07_2eacdcb,2eacdcb,Allow table setdefault calls without an explicit default (#710),1,798,8,0,4.33,original,523.0,523.0,523.0,0.736342,0.730393,0.742985,0.0,0.340852,8.0,0.0,False
+tomlkit_07_2eacdcb,2eacdcb,Allow table setdefault calls without an explicit default (#710),1,798,8,0,4.33,rule,523.0,523.0,523.0,0.73644,0.732096,0.78186,0.0,0.340852,8.0,0.0,True
+tomlkit_07_2eacdcb,2eacdcb,Allow table setdefault calls without an explicit default (#710),1,798,8,0,4.33,llm,523.0,523.0,523.0,0.772336,0.764396,0.790871,0.0,0.340852,8.0,0.0,True
+tomlkit_08_1c551e5,1c551e5,fix: implement __deepcopy__ on Container and Table to avoid RecursionError (#714) (#716),51,790,1,206,4.6148,original,301.0,301.0,301.0,6.158052,6.124247,6.214833,0.0,0.61962,1.0,0.0,False
+tomlkit_08_1c551e5,1c551e5,fix: implement __deepcopy__ on Container and Table to avoid RecursionError (#714) (#716),51,790,1,206,4.6148,rule,32.0,32.0,32.0,5.77783,5.671266,5.92374,0.0,0.960127,0.0,0.0,False
+tomlkit_08_1c551e5,1c551e5,fix: implement __deepcopy__ on Container and Table to avoid RecursionError (#714) (#716),51,790,1,206,4.6148,llm,40.0,36.0,40.0,20.734057,8.09652,32.203201,0.0,0.95,0.0,0.00390585,False
+tomlkit_09_63853a9,63853a9,Reject non-table array-of-tables assignments before mutation (#712),7,789,20,32,4.0289,original,369.0,369.0,369.0,0.63243,0.62761,0.642448,0.0,0.520913,20.0,0.0,False
+tomlkit_09_63853a9,63853a9,Reject non-table array-of-tables assignments before mutation (#712),7,789,20,32,4.0289,rule,1.0,1.0,1.0,0.22216,0.220223,0.229225,0.25,0.983777,0.0,0.0,False
+tomlkit_09_63853a9,63853a9,Reject non-table array-of-tables assignments before mutation (#712),7,789,20,32,4.0289,llm,1.0,1.0,1.0,1.743419,1.599406,1.807878,0.25,0.985108,0.0,0.0021135,False
+tomlkit_10_7133174,7133174,Speed up key lookups and replacements in tables (#704),18,769,1,477,4.0794,original,327.0,327.0,327.0,0.561793,0.559343,0.58041,0.0,0.575423,1.0,0.0,False
+tomlkit_10_7133174,7133174,Speed up key lookups and replacements in tables (#704),18,769,1,477,4.0794,rule,36.0,36.0,36.0,0.257798,0.256251,0.258849,0.0,0.953836,0.0,0.0,False
+tomlkit_10_7133174,7133174,Speed up key lookups and replacements in tables (#704),18,769,1,477,4.0794,llm,37.0,37.0,42.0,23.088814,2.21772,26.77028,0.0,0.952536,0.0,0.0035694,False
+tomlkit_11_7bf7284,7bf7284,Keep sorted TOML arrays in sync with serialized values (#644),8,758,3,3,3.9505,original,333.0,333.0,333.0,0.608941,0.607567,0.631322,0.0,0.560026,3.0,0.0,False
+tomlkit_11_7bf7284,7bf7284,Keep sorted TOML arrays in sync with serialized values (#644),8,758,3,3,3.9505,rule,1.0,1.0,1.0,0.220018,0.217437,0.220019,1.0,0.998021,0.0,0.0,False
+tomlkit_11_7bf7284,7bf7284,Keep sorted TOML arrays in sync with serialized values (#644),8,758,3,3,3.9505,llm,1.0,1.0,1.0,1.157824,1.142367,1.409365,1.0,0.998021,0.0,0.00083865,False
+tomlkit_12_d41d237,d41d237,Fix array-of-tables slice assignment serialization (#631),6,754,10,12,4.3039,original,344.0,344.0,344.0,0.618428,0.615599,0.61955,0.0,0.537533,10.0,0.0,False
+tomlkit_12_d41d237,d41d237,Fix array-of-tables slice assignment serialization (#631),6,754,10,12,4.3039,rule,1.0,1.0,1.0,0.229296,0.228286,0.242504,0.5,0.992838,0.0,0.0,False
+tomlkit_12_d41d237,d41d237,Fix array-of-tables slice assignment serialization (#631),6,754,10,12,4.3039,llm,1.0,1.0,1.0,2.067826,1.851348,2.158229,0.5,0.992573,0.0,0.0017937,False

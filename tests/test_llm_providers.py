@@ -183,5 +183,54 @@ def test_compact_prompt_mode_for_large_candidate_set():
     assert len(prompt_cands) == 50
     assert "top 15 candidate tests" in prompt
     assert "tests/test_big.py::test_49 (lines=1)" in prompt
+    assert "ordered_ids" in prompt
     assert "```python" not in prompt
+
+
+def test_ordered_ids_valid_and_out_of_range_fallback():
+    from rtp_tool.llm_prioritizer import validate_and_parse_response
+
+    cands = ["tests/test_a.py::test_1", "tests/test_b.py::test_2", "tests/test_c.py::test_3"]
+    all_tests = cands + ["tests/test_d.py::test_4"]
+    order, reasons = validate_and_parse_response(
+        '{"ordered_ids": [3, 1], "reasons": {"3": "matches keyword"}}',
+        allowed_candidates=cands,
+        all_candidates_rule_order=cands,
+        all_tests=all_tests,
+    )
+    assert order == [
+        "tests/test_c.py::test_3",
+        "tests/test_a.py::test_1",
+        "tests/test_b.py::test_2",
+        "tests/test_d.py::test_4",
+    ]
+    assert reasons == {"tests/test_c.py::test_3": "matches keyword"}
+
+    # Out-of-range ID must raise ValueError so caller falls back to rule order.
+    import pytest
+
+    with pytest.raises(ValueError, match="unknown_test_id"):
+        validate_and_parse_response(
+            '{"ordered_ids": [99]}',
+            allowed_candidates=cands,
+            all_candidates_rule_order=cands,
+            all_tests=all_tests,
+        )
+
+
+def test_select_prompt_candidates_promotes_lexical_matches():
+    from rtp_tool.llm_prioritizer import select_prompt_candidates
+
+    diff = DiffResult(
+        changed_code_lines={"tomlkit/_utils.py": {150}},
+        diff_category="code_change",
+        raw_diff="diff --git a/tomlkit/_utils.py b/tomlkit/_utils.py\n+    return str_subclass_value\n",
+    )
+    cands = [f"tests/test_misc.py::test_generic_{i}" for i in range(150)]
+    target = "tests/test_utils.py::test_dumps_str_subclass_roundtrip"
+    cands.append(target)
+    selected = select_prompt_candidates(diff, cands, max_count=20)
+    assert len(selected) == 20
+    assert target in selected
+
 

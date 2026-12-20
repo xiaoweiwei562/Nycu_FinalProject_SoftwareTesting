@@ -38,6 +38,78 @@ _PRICING_PER_1M: dict[str, tuple[float, float]] = {
 }
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
+_IDENT_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]{2,}")
+_STOP_WORDS = {
+    "def", "return", "self", "none", "true", "false", "class", "import", "from",
+    "for", "while", "with", "not", "and", "else", "elif", "try", "except", "raise",
+    "test", "tests", "tomlkit", "assert", "pytest", "param", "benchmarks", "repos",
+    "the", "and", "that", "this", "when", "into", "after", "before", "diff", "git",
+}
+
+
+def _shorten_nodeid_for_display(nodeid: str, max_len: int = 85) -> str:
+    """Shorten verbose/multi-line parametrized pytest nodeids for compact LLM prompts."""
+    cleaned = nodeid.replace("\\", "/")
+    marker = "/tests/"
+    if marker in cleaned:
+        cleaned = "tests/" + cleaned.split(marker, 1)[1]
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) > max_len:
+        cleaned = cleaned[: max_len - 3] + "..."
+    return cleaned
+
+
+def _extract_diff_keywords(diff_text: str) -> set[str]:
+    """Extract lowercase identifier tokens from git diff lines (never failure info)."""
+    keywords: set[str] = set()
+    for line in diff_text.splitlines():
+        if line.startswith(("+++", "---", "@@", "index ", "diff --git")):
+            if line.startswith("diff --git"):
+                for tok in _IDENT_RE.findall(line):
+                    for part in tok.lower().split("_"):
+                        if len(part) >= 3 and part not in _STOP_WORDS:
+                            keywords.add(part)
+            continue
+        if line.startswith(("+", "-")):
+            for tok in _IDENT_RE.findall(line[1:]):
+                tl = tok.lower()
+                if tl not in _STOP_WORDS:
+                    keywords.add(tl)
+                for part in tl.split("_"):
+                    if len(part) >= 3 and part not in _STOP_WORDS:
+                        keywords.add(part)
+    return keywords
+
+
+def select_prompt_candidates(
+    diff: DiffResult,
+    candidates: list[str],
+    max_count: int = 120,
+) -> list[str]:
+    """Select up to ``max_count`` candidates combining top rule order and static lexical overlap.
+
+    Keeps the top half by coverage overlap (rule order), and fills the remaining
+    half with candidates whose nodeid tokens best match identifiers in ``git diff``.
+    No execution or failure information is ever used.
+    """
+    if len(candidates) <= max_count:
+        return list(candidates)
+
+    head_size = max_count // 2
+    head = list(candidates[:head_size])
+    tail = list(candidates[head_size:])
+    keywords = _extract_diff_keywords(diff.raw_diff)
+
+    def _lex_score(idx_nodeid: tuple[int, str]) -> tuple[int, int]:
+        orig_idx, nodeid = idx_nodeid
+        short = _shorten_nodeid_for_display(nodeid, max_len=200).lower()
+        tokens = set(re.findall(r"[a-z][a-z0-9]{2,}", short))
+        overlap = len(tokens.intersection(keywords))
+        return (-overlap, orig_idx)
+
+    tail_ranked = [nodeid for _, nodeid in sorted(enumerate(tail), key=_lex_score)]
+    remaining_slots = max_count - len(head)
+    return head + tail_ranked[:remaining_slots]
 
 
 @dataclass
@@ -51,10 +123,11 @@ class LLMConfig:
     temperature: float = 0.0
     max_tokens: int = 4096
     timeout_sec: float = 45.0
-    max_diff_chars: int = 6000
-    max_test_snippet_chars: int = 400
-    max_candidates_in_prompt: int = 650
-    top_k_output: int = 20
+    max_diff_chars: int = 3000
+    max_test_snippet_chars: int = 250
+    max_candidates_in_prompt: int = 120
+    top_k_output: int = 15
+    use_index_ids: bool = True
     json_mode: bool = True
     audit_dir: Path | None = None
 
@@ -132,47 +205,69 @@ def build_prompt(
     Returns ``(prompt_text, prompt_candidates)``.
     """
     cfg = config or LLMConfig()
-    prompt_candidates = candidates[: cfg.max_candidates_in_prompt]
+    prompt_candidates = select_prompt_candidates(diff, candidates, cfg.max_candidates_in_prompt)
 
     diff_text = diff.raw_diff.strip()
     if len(diff_text) > cfg.max_diff_chars:
         diff_text = diff_text[: cfg.max_diff_chars] + "\n... [diff truncated]"
 
-    include_snippets = len(prompt_candidates) <= 30
+    include_snippets = len(prompt_candidates) <= 15
     top_k = min(len(prompt_candidates), cfg.top_k_output)
     candidate_blocks: list[str] = []
     for idx, nodeid in enumerate(prompt_candidates, start=1):
         score = rule_scores.get(nodeid, 0)
+        display_id = _shorten_nodeid_for_display(nodeid) if cfg.use_index_ids else nodeid
         if include_snippets:
             snippet = _extract_test_snippet(repo_path, nodeid, cfg.max_test_snippet_chars)
-            block = f"{idx}. `{nodeid}` (covered_changed_lines={score})"
+            block = f"{idx}. {display_id} (lines={score})"
             if snippet:
                 block += f"\n```python\n{snippet}\n```"
         else:
-            block = f"{idx}. {nodeid} (lines={score})"
+            block = f"{idx}. {display_id} (lines={score})"
         candidate_blocks.append(block)
 
     candidates_section = "\n".join(candidate_blocks)
+    if cfg.use_index_ids:
+        rules_and_schema = (
+            "Rules:\n"
+            "1. Return ONLY a valid JSON object with keys `ordered_ids` (list of 1-based "
+            f"integer IDs from the candidate list, up to {top_k} items ordered most-likely-to-fail first) "
+            "and `reasons` (object mapping string IDs to short reasons).\n"
+            f"2. Use ONLY integers between 1 and {len(prompt_candidates)}. Do NOT invent IDs.\n"
+            "3. Remaining candidate tests not listed will automatically follow in rule order.\n"
+            "4. Do NOT include markdown prose outside the JSON.\n\n"
+            "=== GIT DIFF ===\n"
+            f"{diff_text}\n\n"
+            f"=== CANDIDATE TESTS (total shown: {len(prompt_candidates)} of {len(candidates)}) ===\n"
+            f"{candidates_section}\n\n"
+            "=== EXPECTED JSON SCHEMA ===\n"
+            '{"ordered_ids": [12, 3, 45], "reasons": {"12": "short reason"}}'
+        )
+    else:
+        rules_and_schema = (
+            "Rules:\n"
+            "1. Return ONLY a valid JSON object with keys `ordered_tests` (list of exact nodeids "
+            f"from the candidate list, up to {top_k} items ordered most-likely-to-fail first) "
+            "and `reasons` (object mapping each returned nodeid to a short reason).\n"
+            "2. Use ONLY exact test nodeids from the candidate list below. Do NOT invent new names.\n"
+            "3. Remaining candidate tests not listed will automatically follow in rule order.\n"
+            "4. Do NOT include markdown prose outside the JSON.\n\n"
+            "=== GIT DIFF ===\n"
+            f"{diff_text}\n\n"
+            "=== CANDIDATE TESTS ===\n"
+            f"{candidates_section}\n\n"
+            "=== EXPECTED JSON SCHEMA ===\n"
+            '{"ordered_tests": ["<nodeid_1>", "<nodeid_2>"], '
+            '"reasons": {"<nodeid_1>": "short reason"}}'
+        )
+
     prompt = (
         "You are a software testing expert performing regression test prioritization.\n"
         "Given the git diff (showing a code change reverted/modified relative to baseline) "
         "and the list of candidate pytest tests that executed the changed lines, rank the "
         f"top {top_k} candidate tests in descending likelihood of detecting a regression bug "
         "introduced by this change.\n\n"
-        "Rules:\n"
-        "1. Return ONLY a valid JSON object with keys `ordered_tests` (list of exact nodeids "
-        f"from the candidate list, up to {top_k} items ordered most-likely-to-fail first) "
-        "and `reasons` (object mapping each returned nodeid to a short reason).\n"
-        "2. Use ONLY exact test nodeids from the candidate list below. Do NOT invent new names.\n"
-        "3. Remaining candidate tests not listed will automatically follow in rule order.\n"
-        "4. Do NOT include markdown prose outside the JSON.\n\n"
-        "=== GIT DIFF ===\n"
-        f"{diff_text}\n\n"
-        "=== CANDIDATE TESTS ===\n"
-        f"{candidates_section}\n\n"
-        "=== EXPECTED JSON SCHEMA ===\n"
-        '{"ordered_tests": ["<nodeid_1>", "<nodeid_2>"], '
-        '"reasons": {"<nodeid_1>": "short reason"}}'
+        + rules_and_schema
     )
     return prompt, prompt_candidates
 
@@ -199,17 +294,43 @@ def validate_and_parse_response(
     if not isinstance(data, dict):
         raise ValueError("invalid_json: root must be an object")
 
-    ordered = data.get("ordered_tests")
-    if not isinstance(ordered, list) or not ordered:
-        raise ValueError("invalid_format: ordered_tests must be a non-empty list")
+    raw_reasons = data.get("reasons", {})
+    reasons: dict[str, str] = {}
+    ordered: list[str] = []
 
-    if not all(isinstance(item, str) for item in ordered):
-        raise ValueError("invalid_format: ordered_tests entries must be strings")
-
-    allowed_set = set(allowed_candidates)
-    unknown = [item for item in ordered if item not in allowed_set]
-    if unknown:
-        raise ValueError(f"unknown_test_names: {unknown[:3]}")
+    if "ordered_ids" in data:
+        ids = data.get("ordered_ids")
+        if not isinstance(ids, list) or not ids:
+            raise ValueError("invalid_format: ordered_ids must be a non-empty list")
+        max_id = len(allowed_candidates)
+        for item in ids:
+            if isinstance(item, bool) or not isinstance(item, int) or item < 1 or item > max_id:
+                raise ValueError(f"unknown_test_id: {item!r} not in 1..{max_id}")
+            ordered.append(allowed_candidates[item - 1])
+        if isinstance(raw_reasons, dict):
+            for k, v in raw_reasons.items():
+                if isinstance(v, str):
+                    try:
+                        idx = int(str(k))
+                    except ValueError:
+                        continue
+                    if 1 <= idx <= max_id:
+                        reasons[allowed_candidates[idx - 1]] = v
+    else:
+        raw_ordered = data.get("ordered_tests")
+        if not isinstance(raw_ordered, list) or not raw_ordered:
+            raise ValueError("invalid_format: ordered_tests must be a non-empty list")
+        if not all(isinstance(item, str) for item in raw_ordered):
+            raise ValueError("invalid_format: ordered_tests entries must be strings")
+        allowed_set = set(allowed_candidates)
+        unknown = [item for item in raw_ordered if item not in allowed_set]
+        if unknown:
+            raise ValueError(f"unknown_test_names: {unknown[:3]}")
+        ordered = raw_ordered
+        if isinstance(raw_reasons, dict):
+            for k, v in raw_reasons.items():
+                if isinstance(k, str) and k in allowed_set and isinstance(v, str):
+                    reasons[k] = v
 
     # Deduplicate while preserving LLM order.
     deduped: list[str] = []
@@ -230,13 +351,6 @@ def validate_and_parse_response(
         if test not in seen:
             seen.add(test)
             final_order.append(test)
-
-    raw_reasons = data.get("reasons", {})
-    reasons: dict[str, str] = {}
-    if isinstance(raw_reasons, dict):
-        for k, v in raw_reasons.items():
-            if isinstance(k, str) and k in allowed_set and isinstance(v, str):
-                reasons[k] = v
 
     return final_order, reasons
 
@@ -307,9 +421,15 @@ def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
         payload["response_format"] = {"type": "json_object"}
 
     resp = requests.post(url, headers=headers, json=payload, timeout=config.timeout_sec)
-    if resp.status_code == 429:
+    for attempt_wait in (10.0, 20.0):
+        if resp.status_code != 429:
+            break
         retry_after = resp.headers.get("Retry-After")
-        wait_sec = float(retry_after) if retry_after and retry_after.replace(".", "", 1).isdigit() else 8.0
+        wait_sec = (
+            float(retry_after)
+            if retry_after and retry_after.replace(".", "", 1).isdigit()
+            else attempt_wait
+        )
         time.sleep(min(wait_sec, 30.0))
         resp = requests.post(url, headers=headers, json=payload, timeout=config.timeout_sec)
     resp.raise_for_status()

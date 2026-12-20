@@ -75,6 +75,27 @@ rtp-tool benchmark --repo /path/to/target_repo --strategy rule --coverage-map co
 └── benchmarks/                     # TOMLKit 真實歷史修正案例搜尋與對照實驗腳本
 ```
 
-## 測試策略文件
+## 實證結果摘要（12 個 TOMLKit 真實歷史修正案例 × 3 輪）
 
-詳細的測試範圍、風險評估、等價類劃分（EP）、邊界值分析（BVA）與錯誤注入設計請參閱 [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md)。
+採用 `python-poetry/tomlkit` 雙向驗證之 12 個獨立歷史 Bug-Fix 案例（修正版 `C` 全通、僅撤回 `tomlkit/` 至 `C~1` 後失敗），比較 `original`、`rule` 與 `llm`（Groq `openai/gpt-oss-120b`，`temperature=0.0`，Top-120 靜態預篩 + `ordered_ids` 整數白名單驗證）：
+
+| 策略 | 平均 APFD | 中位數 APFD | 首次失敗排名中位數 | 中位數 TTFF (s) | 符合條件案例退回率 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`original`（預設順序）** | 0.4570 | 0.5292 | 356.5 | — | — |
+| **`rule`（覆蓋改動行數）** | 0.8999 | 0.9878 | 4.0 | **0.267s** | — |
+| **`llm`（`gpt-oss-120b`）** | **0.9318** | **0.9922** | **1.5** | 6.984s | **0 / 33 (0%)** |
+
+- **突破案例**：`#01 cb9cb4c`（`811 → 128 → LLM Rank 1`）與 `#02 ce90030`（`304 → 212 → LLM Rank 2`），Top-5 錯誤偵測率皆從 `0% → 100%`。
+- **邊界驗證**：`#07 2eacdcb`（1 行簽名改動，0 候選）成功觸發 `no_candidates` 安全退回並跳過 API 呼叫。
+- **成本分析**：33 次呼叫共用 120,150 tokens（Groq 免費層 **$0**；商業參考費率約 **$0.0312 USD**）。
+
+## 交付文件與報告
+
+- **最終報告（11 頁 A4 PDF）**：[`docs/Group_29_FinalReport.pdf`](docs/Group_29_FinalReport.pdf)
+- **簡報投影片（10 頁 16:9 PDF）**：[`docs/Group_29_Slides.pdf`](docs/Group_29_Slides.pdf)
+- **12 分鐘講稿與 Demo 指南**：[`docs/DEMO_AND_SCRIPT.md`](docs/DEMO_AND_SCRIPT.md)
+- **測試策略文件**：[`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md)
+- **量化圖表**：[`docs/figures/`](docs/figures/)（4 張 300-DPI 比較圖）
+- **脫敏 LLM 稽核日誌樣本**：[`docs/sample_audit_logs/`](docs/sample_audit_logs/)
+
+*(完整說明與可重現腳本請見 [`benchmarks/`](benchmarks/) 目錄。)*

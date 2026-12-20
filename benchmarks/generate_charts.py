@@ -62,13 +62,13 @@ def fig1_first_fail_rank(cases: list[dict], out_path: Path) -> None:
     b3 = ax.bar(x + w, llm, width=w, label="llm (gpt-oss-120b)", color=COLORS["llm"])
 
     ax.set_yscale("log")
-    ax.set_ylim(0.7, 1500)
+    ax.set_ylim(0.7, 2600)
     ax.set_ylabel("First-Fail Rank (log scale, lower is better)", fontsize=10, color="#1E293B")
-    ax.set_title("12 TOMLKit cases: median first-fail rank (3 runs)", fontsize=12, fontweight="bold", color="#0F172A", pad=12)
+    ax.set_title("12 TOMLKit cases: median first-fail rank (3 runs)", fontsize=12, fontweight="bold", color="#0F172A", pad=22)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.8)
     _style_ax(ax)
-    ax.legend(loc="upper right", frameon=False, fontsize=9.2, ncol=3)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), frameon=False, fontsize=9, ncol=3)
 
     for bars in (b2, b3):
         for bar in bars:
@@ -84,7 +84,7 @@ def fig1_first_fail_rank(cases: list[dict], out_path: Path) -> None:
                     color="#1E293B",
                 )
 
-    ax.text(6, 700, "no_candidates\nfallback", fontsize=6.8, color="#64748B", ha="center")
+    ax.text(6, 720, "no_candidates\nfallback", fontsize=6.8, color="#64748B", ha="center", va="bottom")
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, facecolor="#FFFFFF")

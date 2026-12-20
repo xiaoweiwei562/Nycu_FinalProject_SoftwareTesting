@@ -37,7 +37,8 @@ def run_benchmark(
     num_runs: int = 3,
     provider: str = "gemini",
     model: str | None = None,
-    timeout_sec: float = 30.0,
+    timeout_sec: float = 45.0,
+    delay_sec: float = 0.0,
 ) -> dict:
     repo = repo.resolve()
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
@@ -113,6 +114,8 @@ def run_benchmark(
                             "llm_latency_sec": 0.0,
                         }
                     elif strat == "llm":
+                        if delay_sec > 0:
+                            time.sleep(delay_sec)
                         cfg = LLMConfig(
                             provider=provider,
                             model=model,
@@ -252,9 +255,10 @@ def main() -> int:
     parser.add_argument("--out-dir", default="benchmarks/results")
     parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "llm"])
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "openai"])
+    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai"])
     parser.add_argument("--model", default=None)
-    parser.add_argument("--timeout", type=float, default=30.0)
+    parser.add_argument("--timeout", type=float, default=45.0)
+    parser.add_argument("--delay-sec", type=float, default=0.0)
     args = parser.parse_args()
 
     run_benchmark(
@@ -266,6 +270,7 @@ def main() -> int:
         provider=args.provider,
         model=args.model,
         timeout_sec=args.timeout,
+        delay_sec=args.delay_sec,
     )
     return 0
 

@@ -21,6 +21,7 @@ from .rule_prioritizer import PrioritizationResult
 _DEFAULT_MODELS = {
     "gemini": "gemini-2.5-flash",
     "deepseek": "deepseek-chat",
+    "groq": "openai/gpt-oss-120b",
     "openai": "gpt-4o-mini",
     "mock": "mock-model",
 }
@@ -30,6 +31,8 @@ _PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.0-flash": (0.10, 0.40),
     "deepseek-chat": (0.27, 1.10),
+    "openai/gpt-oss-120b": (0.15, 0.60),
+    "openai/gpt-oss-20b": (0.05, 0.20),
     "gpt-4o-mini": (0.15, 0.60),
     "mock-model": (0.0, 0.0),
 }
@@ -46,11 +49,13 @@ class LLMConfig:
     api_key: str | None = None
     base_url: str | None = None
     temperature: float = 0.0
-    max_tokens: int = 2048
-    timeout_sec: float = 30.0
+    max_tokens: int = 4096
+    timeout_sec: float = 45.0
     max_diff_chars: int = 6000
     max_test_snippet_chars: int = 400
-    max_candidates_in_prompt: int = 40
+    max_candidates_in_prompt: int = 650
+    top_k_output: int = 20
+    json_mode: bool = True
     audit_dir: Path | None = None
 
     @property
@@ -133,13 +138,18 @@ def build_prompt(
     if len(diff_text) > cfg.max_diff_chars:
         diff_text = diff_text[: cfg.max_diff_chars] + "\n... [diff truncated]"
 
+    include_snippets = len(prompt_candidates) <= 30
+    top_k = min(len(prompt_candidates), cfg.top_k_output)
     candidate_blocks: list[str] = []
     for idx, nodeid in enumerate(prompt_candidates, start=1):
         score = rule_scores.get(nodeid, 0)
-        snippet = _extract_test_snippet(repo_path, nodeid, cfg.max_test_snippet_chars)
-        block = f"{idx}. `{nodeid}` (covered_changed_lines={score})"
-        if snippet:
-            block += f"\n```python\n{snippet}\n```"
+        if include_snippets:
+            snippet = _extract_test_snippet(repo_path, nodeid, cfg.max_test_snippet_chars)
+            block = f"{idx}. `{nodeid}` (covered_changed_lines={score})"
+            if snippet:
+                block += f"\n```python\n{snippet}\n```"
+        else:
+            block = f"{idx}. {nodeid} (lines={score})"
         candidate_blocks.append(block)
 
     candidates_section = "\n".join(candidate_blocks)
@@ -147,13 +157,15 @@ def build_prompt(
         "You are a software testing expert performing regression test prioritization.\n"
         "Given the git diff (showing a code change reverted/modified relative to baseline) "
         "and the list of candidate pytest tests that executed the changed lines, rank the "
-        "candidate tests in descending likelihood of detecting a regression bug introduced "
-        "by this change.\n\n"
+        f"top {top_k} candidate tests in descending likelihood of detecting a regression bug "
+        "introduced by this change.\n\n"
         "Rules:\n"
         "1. Return ONLY a valid JSON object with keys `ordered_tests` (list of exact nodeids "
-        "from the candidate list) and `reasons` (object mapping each nodeid to a short reason).\n"
+        f"from the candidate list, up to {top_k} items ordered most-likely-to-fail first) "
+        "and `reasons` (object mapping each returned nodeid to a short reason).\n"
         "2. Use ONLY exact test nodeids from the candidate list below. Do NOT invent new names.\n"
-        "3. Do NOT include markdown prose outside the JSON.\n\n"
+        "3. Remaining candidate tests not listed will automatically follow in rule order.\n"
+        "4. Do NOT include markdown prose outside the JSON.\n\n"
         "=== GIT DIFF ===\n"
         f"{diff_text}\n\n"
         "=== CANDIDATE TESTS ===\n"
@@ -269,6 +281,11 @@ def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
         base_url = (config.base_url or "https://api.deepseek.com/v1").rstrip("/")
         if not api_key:
             raise RuntimeError("missing_api_key: DEEPSEEK_API_KEY not set")
+    elif config.provider == "groq":
+        api_key = config.api_key or os.environ.get("GROQ_API_KEY")
+        base_url = (config.base_url or "https://api.groq.com/openai/v1").rstrip("/")
+        if not api_key:
+            raise RuntimeError("missing_api_key: GROQ_API_KEY not set")
     else:
         api_key = config.api_key or os.environ.get("OPENAI_API_KEY", "")
         base_url = (config.base_url or "https://api.openai.com/v1").rstrip("/")
@@ -280,13 +297,21 @@ def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    payload = {
+    payload: dict = {
         "model": config.resolved_model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": config.temperature,
         "max_tokens": config.max_tokens,
     }
+    if config.json_mode:
+        payload["response_format"] = {"type": "json_object"}
+
     resp = requests.post(url, headers=headers, json=payload, timeout=config.timeout_sec)
+    if resp.status_code == 429:
+        retry_after = resp.headers.get("Retry-After")
+        wait_sec = float(retry_after) if retry_after and retry_after.replace(".", "", 1).isdigit() else 8.0
+        time.sleep(min(wait_sec, 30.0))
+        resp = requests.post(url, headers=headers, json=payload, timeout=config.timeout_sec)
     resp.raise_for_status()
     body = resp.json()
     try:
@@ -367,7 +392,7 @@ def prioritize_by_llm(
             raw_text = llm_resp.text
             prompt_tokens = llm_resp.prompt_tokens
             completion_tokens = llm_resp.completion_tokens
-        elif cfg.provider in ("deepseek", "openai"):
+        elif cfg.provider in ("deepseek", "groq", "openai"):
             llm_resp = _call_openai_compatible(prompt, cfg)
             raw_text = llm_resp.text
             prompt_tokens = llm_resp.prompt_tokens

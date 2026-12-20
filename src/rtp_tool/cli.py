@@ -197,7 +197,7 @@ def _add_common_prioritize_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--base-ref", default=None, help="Optional git base ref for diff")
     parser.add_argument("--diff-path", default=None, help="Optional pathspec filter for git diff")
     parser.add_argument("--pytest-args", default="", help="Extra pytest args")
-    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "openai"])
+    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai"])
     parser.add_argument("--model", default=None, help="LLM model name override")
     parser.add_argument("--base-url", default=None, help="OpenAI-compatible base URL override")
     parser.add_argument("--timeout", type=float, default=30.0, help="LLM request timeout (s)")

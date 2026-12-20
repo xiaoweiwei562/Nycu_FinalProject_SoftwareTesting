@@ -132,3 +132,56 @@ def test_unsupported_provider_falls_back():
     res = prioritize_by_llm(diff, rule_res, ["tests/test_a.py::test_1"], config=LLMConfig(provider="unknown_xyz"))
     assert res.fallback_used is True
     assert "unsupported_provider" in res.fallback_reason
+
+
+def test_groq_adapter_parses_response_and_json_mode():
+    diff = DiffResult(
+        changed_code_lines={"pkg/a.py": {1}},
+        diff_category="code_change",
+        raw_diff="--- a/pkg/a.py\n+++ b/pkg/a.py\n@@ -1 +1 @@\n-a\n+b\n",
+    )
+    rule_res = PrioritizationResult(
+        strategy="rule",
+        ordered_tests=["tests/test_a.py::test_1"],
+        candidates=["tests/test_a.py::test_1"],
+        scores={"tests/test_a.py::test_1": 1},
+    )
+    fake_resp = MagicMock()
+    fake_resp.status_code = 200
+    fake_resp.raise_for_status.return_value = None
+    fake_resp.json.return_value = {
+        "choices": [
+            {
+                "message": {
+                    "content": json.dumps(
+                        {
+                            "ordered_tests": ["tests/test_a.py::test_1"],
+                            "reasons": {"tests/test_a.py::test_1": "direct match"},
+                        }
+                    )
+                }
+            }
+        ],
+        "usage": {"prompt_tokens": 90, "completion_tokens": 25},
+    }
+    cfg = LLMConfig(provider="groq", api_key="test-key")
+    with patch("rtp_tool.llm_prioritizer.requests.post", return_value=fake_resp) as mock_post:
+        res = prioritize_by_llm(diff, rule_res, ["tests/test_a.py::test_1"], config=cfg)
+    assert res.fallback_used is False
+    assert res.prompt_tokens == 90
+    assert res.completion_tokens == 25
+    sent_payload = mock_post.call_args.kwargs["json"]
+    assert sent_payload["model"] == "openai/gpt-oss-120b"
+    assert sent_payload["response_format"] == {"type": "json_object"}
+
+
+def test_compact_prompt_mode_for_large_candidate_set():
+    diff = DiffResult(changed_code_lines={"pkg/a.py": {1}}, diff_category="code_change", raw_diff="diff")
+    cands = [f"tests/test_big.py::test_{i}" for i in range(50)]
+    scores = {c: 1 for c in cands}
+    prompt, prompt_cands = build_prompt(diff, cands, scores, config=LLMConfig(top_k_output=15))
+    assert len(prompt_cands) == 50
+    assert "top 15 candidate tests" in prompt
+    assert "tests/test_big.py::test_49 (lines=1)" in prompt
+    assert "```python" not in prompt
+

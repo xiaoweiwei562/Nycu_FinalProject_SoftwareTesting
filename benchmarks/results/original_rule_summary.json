@@ -1,0 +1,2412 @@
+{
+  "strategies": [
+    "original",
+    "rule"
+  ],
+  "num_runs_per_case": 3,
+  "num_cases": 12,
+  "provider": null,
+  "model": null,
+  "cases": [
+    {
+      "case_id": "tomlkit_01_cb9cb4c",
+      "commit": "cb9cb4c4a434463891592479e1c01cabe5d68e06",
+      "short_commit": "cb9cb4c",
+      "date": "2026-12-04",
+      "subject": "fix: write the underlying characters of str subclasses in dumps() (#726)",
+      "changed_code_lines": 6,
+      "total_tests": 822,
+      "total_failures": 3,
+      "candidate_count": 131,
+      "coverage_build_time_sec": 5.517,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 811.0,
+              "min": 811.0,
+              "max": 811.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 1.193471,
+              "min": 0.989451,
+              "max": 1.326511
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.011963,
+              "min": 0.011963,
+              "max": 0.011963
+            },
+            "missed_failures_in_candidates": {
+              "median": 3.0,
+              "min": 3.0,
+              "max": 3.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.050001,
+              "min": 0.050001,
+              "max": 0.050001
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 811,
+              "time_to_first_failure_sec": 0.989451,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.011963,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.490956,
+              "extra_overhead_sec": 0.050001
+            },
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 811,
+              "time_to_first_failure_sec": 1.326511,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.011963,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.902939,
+              "extra_overhead_sec": 0.050001
+            },
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 811,
+              "time_to_first_failure_sec": 1.193471,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.011963,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.870677,
+              "extra_overhead_sec": 0.050001
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 128.0,
+              "min": 128.0,
+              "max": 128.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.329708,
+              "min": 0.324333,
+              "max": 0.344622
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.843674,
+              "min": 0.843674,
+              "max": 0.843674
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.050431,
+              "min": 0.050382,
+              "max": 0.050448
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 131,
+              "first_fail_rank": 128,
+              "time_to_first_failure_sec": 0.344622,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.843674,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.653579,
+              "extra_overhead_sec": 0.050448
+            },
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 131,
+              "first_fail_rank": 128,
+              "time_to_first_failure_sec": 0.324333,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.843674,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.592431,
+              "extra_overhead_sec": 0.050431
+            },
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 131,
+              "first_fail_rank": 128,
+              "time_to_first_failure_sec": 0.329708,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.843674,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.763551,
+              "extra_overhead_sec": 0.050382
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_02_ce90030",
+      "commit": "ce90030aad6f76495469a308547111dd3e5c770e",
+      "short_commit": "ce90030",
+      "date": "2026-12-04",
+      "subject": "fix: decode bytes strictly as UTF-8 when parsing (#721)",
+      "changed_code_lines": 5,
+      "total_tests": 817,
+      "total_failures": 1,
+      "candidate_count": 621,
+      "coverage_build_time_sec": 4.3264,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 304.0,
+              "min": 304.0,
+              "max": 304.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.563618,
+              "min": 0.554355,
+              "max": 0.567348
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.628519,
+              "min": 0.628519,
+              "max": 0.628519
+            },
+            "missed_failures_in_candidates": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.041225,
+              "min": 0.041225,
+              "max": 0.041225
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 304,
+              "time_to_first_failure_sec": 0.567348,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.628519,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.516996,
+              "extra_overhead_sec": 0.041225
+            },
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 304,
+              "time_to_first_failure_sec": 0.554355,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.628519,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.493901,
+              "extra_overhead_sec": 0.041225
+            },
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 304,
+              "time_to_first_failure_sec": 0.563618,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.628519,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.49157,
+              "extra_overhead_sec": 0.041225
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 212.0,
+              "min": 212.0,
+              "max": 212.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.517613,
+              "min": 0.491368,
+              "max": 0.587293
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.741126,
+              "min": 0.741126,
+              "max": 0.741126
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.042337,
+              "min": 0.042306,
+              "max": 0.042354
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 621,
+              "first_fail_rank": 212,
+              "time_to_first_failure_sec": 0.587293,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.741126,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.618719,
+              "extra_overhead_sec": 0.042337
+            },
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 621,
+              "first_fail_rank": 212,
+              "time_to_first_failure_sec": 0.517613,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.741126,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.500277,
+              "extra_overhead_sec": 0.042306
+            },
+            {
+              "total_tests": 817,
+              "total_failures": 1,
+              "candidate_count": 621,
+              "first_fail_rank": 212,
+              "time_to_first_failure_sec": 0.491368,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.741126,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.420127,
+              "extra_overhead_sec": 0.042354
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_03_0bfd751",
+      "commit": "0bfd751461c52701425905bda7ad28d5a806dd7f",
+      "short_commit": "0bfd751",
+      "date": "2026-12-04",
+      "subject": "Reject non-ASCII digits in numbers (#728)",
+      "changed_code_lines": 4,
+      "total_tests": 815,
+      "total_failures": 5,
+      "candidate_count": 416,
+      "coverage_build_time_sec": 3.8284,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 634.0,
+              "min": 634.0,
+              "max": 634.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.786014,
+              "min": 0.768304,
+              "max": 0.797666
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.220245,
+              "min": 0.220245,
+              "max": 0.220245
+            },
+            "missed_failures_in_candidates": {
+              "median": 5.0,
+              "min": 5.0,
+              "max": 5.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039859,
+              "min": 0.039859,
+              "max": 0.039859
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 634,
+              "time_to_first_failure_sec": 0.768304,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.220245,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.402598,
+              "extra_overhead_sec": 0.039859
+            },
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 634,
+              "time_to_first_failure_sec": 0.797666,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.220245,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.507491,
+              "extra_overhead_sec": 0.039859
+            },
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 634,
+              "time_to_first_failure_sec": 0.786014,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.220245,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.489079,
+              "extra_overhead_sec": 0.039859
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.200099,
+              "min": 0.196424,
+              "max": 0.208294
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.996933,
+              "min": 0.996933,
+              "max": 0.996933
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.041201,
+              "min": 0.041016,
+              "max": 0.041218
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 416,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.208294,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.996933,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.52152,
+              "extra_overhead_sec": 0.041201
+            },
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 416,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.196424,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.996933,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.478463,
+              "extra_overhead_sec": 0.041016
+            },
+            {
+              "total_tests": 815,
+              "total_failures": 5,
+              "candidate_count": 416,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.200099,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.996933,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.456376,
+              "extra_overhead_sec": 0.041218
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_04_87fc86a",
+      "commit": "87fc86a8d1b4d920a7ed277eaea947c6228729ed",
+      "short_commit": "87fc86a",
+      "date": "2026-12-03",
+      "subject": "Fix invalid TOML after deleting a nested dotted key in an inline table (#732)",
+      "changed_code_lines": 23,
+      "total_tests": 809,
+      "total_failures": 5,
+      "candidate_count": 82,
+      "coverage_build_time_sec": 4.1824,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 499.0,
+              "min": 499.0,
+              "max": 499.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.739548,
+              "min": 0.739128,
+              "max": 0.760263
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.381335,
+              "min": 0.381335,
+              "max": 0.381335
+            },
+            "missed_failures_in_candidates": {
+              "median": 5.0,
+              "min": 5.0,
+              "max": 5.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038596,
+              "min": 0.038596,
+              "max": 0.038596
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 499,
+              "time_to_first_failure_sec": 0.739128,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.381335,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.848229,
+              "extra_overhead_sec": 0.038596
+            },
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 499,
+              "time_to_first_failure_sec": 0.739548,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.381335,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.835801,
+              "extra_overhead_sec": 0.038596
+            },
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 0,
+              "first_fail_rank": 499,
+              "time_to_first_failure_sec": 0.760263,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.381335,
+              "missed_failures_in_candidates": 5,
+              "total_wall_sec": 1.870182,
+              "extra_overhead_sec": 0.038596
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.285103,
+              "min": 0.284365,
+              "max": 0.300483
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.99691,
+              "min": 0.99691,
+              "max": 0.99691
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039589,
+              "min": 0.039567,
+              "max": 0.039668
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 82,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.284365,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.99691,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.848908,
+              "extra_overhead_sec": 0.039567
+            },
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 82,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.285103,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.99691,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.815556,
+              "extra_overhead_sec": 0.039668
+            },
+            {
+              "total_tests": 809,
+              "total_failures": 5,
+              "candidate_count": 82,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.300483,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.99691,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.840496,
+              "extra_overhead_sec": 0.039589
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_05_f91f20c",
+      "commit": "f91f20ca955cb526b154cc58fb937c4be68a2bc1",
+      "short_commit": "f91f20c",
+      "date": "2026-11-24",
+      "subject": "fix: support out-of-order table header after dotted keys (#632) (#717)",
+      "changed_code_lines": 19,
+      "total_tests": 802,
+      "total_failures": 1,
+      "candidate_count": 22,
+      "coverage_build_time_sec": 3.945,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 678.0,
+              "min": 678.0,
+              "max": 678.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.820166,
+              "min": 0.811301,
+              "max": 0.858164
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.155237,
+              "min": 0.155237,
+              "max": 0.155237
+            },
+            "missed_failures_in_candidates": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.037071,
+              "min": 0.037071,
+              "max": 0.037071
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 678,
+              "time_to_first_failure_sec": 0.820166,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.155237,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.35955,
+              "extra_overhead_sec": 0.037071
+            },
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 678,
+              "time_to_first_failure_sec": 0.858164,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.155237,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.428236,
+              "extra_overhead_sec": 0.037071
+            },
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 678,
+              "time_to_first_failure_sec": 0.811301,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.155237,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.383649,
+              "extra_overhead_sec": 0.037071
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 7.0,
+              "min": 7.0,
+              "max": 7.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.245394,
+              "min": 0.23764,
+              "max": 0.246603
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.991895,
+              "min": 0.991895,
+              "max": 0.991895
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.03795,
+              "min": 0.037899,
+              "max": 0.03797
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 22,
+              "first_fail_rank": 7,
+              "time_to_first_failure_sec": 0.246603,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.991895,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.423923,
+              "extra_overhead_sec": 0.03795
+            },
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 22,
+              "first_fail_rank": 7,
+              "time_to_first_failure_sec": 0.23764,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.991895,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.350672,
+              "extra_overhead_sec": 0.037899
+            },
+            {
+              "total_tests": 802,
+              "total_failures": 1,
+              "candidate_count": 22,
+              "first_fail_rank": 7,
+              "time_to_first_failure_sec": 0.245394,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.991895,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.377185,
+              "extra_overhead_sec": 0.03797
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_06_543fcef",
+      "commit": "543fcef39c6aceb4f5ebca15ec0def00d5568386",
+      "short_commit": "543fcef",
+      "date": "2026-11-23",
+      "subject": "Sort parsed documents recursively with sort_keys (#617)",
+      "changed_code_lines": 98,
+      "total_tests": 801,
+      "total_failures": 2,
+      "candidate_count": 211,
+      "coverage_build_time_sec": 3.6663,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 54.0,
+              "min": 54.0,
+              "max": 54.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.279712,
+              "min": 0.265098,
+              "max": 0.293413
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.932584,
+              "min": 0.932584,
+              "max": 0.932584
+            },
+            "missed_failures_in_candidates": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036444,
+              "min": 0.036444,
+              "max": 0.036444
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 0,
+              "first_fail_rank": 54,
+              "time_to_first_failure_sec": 0.293413,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.932584,
+              "missed_failures_in_candidates": 2,
+              "total_wall_sec": 1.343608,
+              "extra_overhead_sec": 0.036444
+            },
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 0,
+              "first_fail_rank": 54,
+              "time_to_first_failure_sec": 0.265098,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.932584,
+              "missed_failures_in_candidates": 2,
+              "total_wall_sec": 1.292777,
+              "extra_overhead_sec": 0.036444
+            },
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 0,
+              "first_fail_rank": 54,
+              "time_to_first_failure_sec": 0.279712,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.932584,
+              "missed_failures_in_candidates": 2,
+              "total_wall_sec": 1.34935,
+              "extra_overhead_sec": 0.036444
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.180875,
+              "min": 0.177291,
+              "max": 0.190679
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.998752,
+              "min": 0.998752,
+              "max": 0.998752
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.037288,
+              "min": 0.037258,
+              "max": 0.037462
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 211,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.180875,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998752,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.282389,
+              "extra_overhead_sec": 0.037462
+            },
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 211,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.190679,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998752,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.347538,
+              "extra_overhead_sec": 0.037288
+            },
+            {
+              "total_tests": 801,
+              "total_failures": 2,
+              "candidate_count": 211,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.177291,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998752,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.291557,
+              "extra_overhead_sec": 0.037258
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_07_2eacdcb",
+      "commit": "2eacdcbfb8efaf013e8b819ab94083bb2730dc71",
+      "short_commit": "2eacdcb",
+      "date": "2026-11-22",
+      "subject": "Allow table setdefault calls without an explicit default (#710)",
+      "changed_code_lines": 1,
+      "total_tests": 798,
+      "total_failures": 8,
+      "candidate_count": 0,
+      "coverage_build_time_sec": 3.8515,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 523.0,
+              "min": 523.0,
+              "max": 523.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.639393,
+              "min": 0.636567,
+              "max": 0.662415
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.340852,
+              "min": 0.340852,
+              "max": 0.340852
+            },
+            "missed_failures_in_candidates": {
+              "median": 8.0,
+              "min": 8.0,
+              "max": 8.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.034734,
+              "min": 0.034734,
+              "max": 0.034734
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.636567,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.408586,
+              "extra_overhead_sec": 0.034734
+            },
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.662415,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.457846,
+              "extra_overhead_sec": 0.034734
+            },
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.639393,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.433133,
+              "extra_overhead_sec": 0.034734
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 523.0,
+              "min": 523.0,
+              "max": 523.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.663139,
+              "min": 0.658708,
+              "max": 0.671704
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.340852,
+              "min": 0.340852,
+              "max": 0.340852
+            },
+            "missed_failures_in_candidates": {
+              "median": 8.0,
+              "min": 8.0,
+              "max": 8.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.035375,
+              "min": 0.03535,
+              "max": 0.035481
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.663139,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.429035,
+              "extra_overhead_sec": 0.03535
+            },
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.658708,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.420653,
+              "extra_overhead_sec": 0.035375
+            },
+            {
+              "total_tests": 798,
+              "total_failures": 8,
+              "candidate_count": 0,
+              "first_fail_rank": 523,
+              "time_to_first_failure_sec": 0.671704,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.340852,
+              "missed_failures_in_candidates": 8,
+              "total_wall_sec": 1.464843,
+              "extra_overhead_sec": 0.035481
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": true,
+              "fallback_reason": "no_candidates",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": true,
+              "fallback_reason": "no_candidates",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": true,
+              "fallback_reason": "no_candidates",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_08_1c551e5",
+      "commit": "1c551e5d2e7d9adb6918c71ba7533e9faf5c51a3",
+      "short_commit": "1c551e5",
+      "date": "2026-11-22",
+      "subject": "fix: implement __deepcopy__ on Container and Table to avoid RecursionError (#714) (#716)",
+      "changed_code_lines": 51,
+      "total_tests": 790,
+      "total_failures": 1,
+      "candidate_count": 206,
+      "coverage_build_time_sec": 3.7949,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 301.0,
+              "min": 301.0,
+              "max": 301.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 5.626416,
+              "min": 5.565641,
+              "max": 5.833741
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.61962,
+              "min": 0.61962,
+              "max": 0.61962
+            },
+            "missed_failures_in_candidates": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039256,
+              "min": 0.039256,
+              "max": 0.039256
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 301,
+              "time_to_first_failure_sec": 5.565641,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.61962,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 6.375992,
+              "extra_overhead_sec": 0.039256
+            },
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 301,
+              "time_to_first_failure_sec": 5.626416,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.61962,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 6.500103,
+              "extra_overhead_sec": 0.039256
+            },
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 301,
+              "time_to_first_failure_sec": 5.833741,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.61962,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 6.735037,
+              "extra_overhead_sec": 0.039256
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 32.0,
+              "min": 32.0,
+              "max": 32.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 5.629983,
+              "min": 5.555803,
+              "max": 5.64928
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.960127,
+              "min": 0.960127,
+              "max": 0.960127
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.041736,
+              "min": 0.041503,
+              "max": 0.042784
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 206,
+              "first_fail_rank": 32,
+              "time_to_first_failure_sec": 5.555803,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.960127,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 6.679909,
+              "extra_overhead_sec": 0.042784
+            },
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 206,
+              "first_fail_rank": 32,
+              "time_to_first_failure_sec": 5.629983,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.960127,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 6.778142,
+              "extra_overhead_sec": 0.041736
+            },
+            {
+              "total_tests": 790,
+              "total_failures": 1,
+              "candidate_count": 206,
+              "first_fail_rank": 32,
+              "time_to_first_failure_sec": 5.64928,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.960127,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 6.769856,
+              "extra_overhead_sec": 0.041503
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_09_63853a9",
+      "commit": "63853a9b7618ec985e9c5511fc6abf1b7353cac0",
+      "short_commit": "63853a9",
+      "date": "2026-11-22",
+      "subject": "Reject non-table array-of-tables assignments before mutation (#712)",
+      "changed_code_lines": 7,
+      "total_tests": 789,
+      "total_failures": 20,
+      "candidate_count": 32,
+      "coverage_build_time_sec": 3.668,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 369.0,
+              "min": 369.0,
+              "max": 369.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.565755,
+              "min": 0.55425,
+              "max": 0.578569
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.520913,
+              "min": 0.520913,
+              "max": 0.520913
+            },
+            "missed_failures_in_candidates": {
+              "median": 20.0,
+              "min": 20.0,
+              "max": 20.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036954,
+              "min": 0.036954,
+              "max": 0.036954
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 0,
+              "first_fail_rank": 369,
+              "time_to_first_failure_sec": 0.565755,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.520913,
+              "missed_failures_in_candidates": 20,
+              "total_wall_sec": 1.644637,
+              "extra_overhead_sec": 0.036954
+            },
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 0,
+              "first_fail_rank": 369,
+              "time_to_first_failure_sec": 0.578569,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.520913,
+              "missed_failures_in_candidates": 20,
+              "total_wall_sec": 1.696854,
+              "extra_overhead_sec": 0.036954
+            },
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 0,
+              "first_fail_rank": 369,
+              "time_to_first_failure_sec": 0.55425,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.520913,
+              "missed_failures_in_candidates": 20,
+              "total_wall_sec": 1.638497,
+              "extra_overhead_sec": 0.036954
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.199053,
+              "min": 0.198913,
+              "max": 0.201801
+            },
+            "top5_fault_ratio": {
+              "median": 0.25,
+              "min": 0.25,
+              "max": 0.25
+            },
+            "apfd": {
+              "median": 0.983777,
+              "min": 0.983777,
+              "max": 0.983777
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.037799,
+              "min": 0.037667,
+              "max": 0.038112
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 32,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.198913,
+              "top5_fault_ratio": 0.25,
+              "apfd": 0.983777,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.665373,
+              "extra_overhead_sec": 0.037667
+            },
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 32,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.201801,
+              "top5_fault_ratio": 0.25,
+              "apfd": 0.983777,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.675244,
+              "extra_overhead_sec": 0.038112
+            },
+            {
+              "total_tests": 789,
+              "total_failures": 20,
+              "candidate_count": 32,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.199053,
+              "top5_fault_ratio": 0.25,
+              "apfd": 0.983777,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.671506,
+              "extra_overhead_sec": 0.037799
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_10_7133174",
+      "commit": "7133174ab7cc38bcab4d65d81a0e4d7d59edc0bf",
+      "short_commit": "7133174",
+      "date": "2026-11-22",
+      "subject": "Speed up key lookups and replacements in tables (#704)",
+      "changed_code_lines": 18,
+      "total_tests": 769,
+      "total_failures": 1,
+      "candidate_count": 477,
+      "coverage_build_time_sec": 3.7575,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 327.0,
+              "min": 327.0,
+              "max": 327.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.529855,
+              "min": 0.524656,
+              "max": 0.535699
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.575423,
+              "min": 0.575423,
+              "max": 0.575423
+            },
+            "missed_failures_in_candidates": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.037133,
+              "min": 0.037133,
+              "max": 0.037133
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 327,
+              "time_to_first_failure_sec": 0.529855,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.575423,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.313606,
+              "extra_overhead_sec": 0.037133
+            },
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 327,
+              "time_to_first_failure_sec": 0.535699,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.575423,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.343335,
+              "extra_overhead_sec": 0.037133
+            },
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 0,
+              "first_fail_rank": 327,
+              "time_to_first_failure_sec": 0.524656,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.575423,
+              "missed_failures_in_candidates": 1,
+              "total_wall_sec": 1.326688,
+              "extra_overhead_sec": 0.037133
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 36.0,
+              "min": 36.0,
+              "max": 36.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.23743,
+              "min": 0.236919,
+              "max": 0.238668
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.953836,
+              "min": 0.953836,
+              "max": 0.953836
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038299,
+              "min": 0.038294,
+              "max": 0.038345
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 477,
+              "first_fail_rank": 36,
+              "time_to_first_failure_sec": 0.236919,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.953836,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.343495,
+              "extra_overhead_sec": 0.038345
+            },
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 477,
+              "first_fail_rank": 36,
+              "time_to_first_failure_sec": 0.23743,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.953836,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.327102,
+              "extra_overhead_sec": 0.038299
+            },
+            {
+              "total_tests": 769,
+              "total_failures": 1,
+              "candidate_count": 477,
+              "first_fail_rank": 36,
+              "time_to_first_failure_sec": 0.238668,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.953836,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.333112,
+              "extra_overhead_sec": 0.038294
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_11_7bf7284",
+      "commit": "7bf7284dbd622557d9909f8fee017a4cb169a139",
+      "short_commit": "7bf7284",
+      "date": "2026-11-12",
+      "subject": "Keep sorted TOML arrays in sync with serialized values (#644)",
+      "changed_code_lines": 8,
+      "total_tests": 758,
+      "total_failures": 3,
+      "candidate_count": 3,
+      "coverage_build_time_sec": 3.4419,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 333.0,
+              "min": 333.0,
+              "max": 333.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.545662,
+              "min": 0.542658,
+              "max": 0.547077
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.560026,
+              "min": 0.560026,
+              "max": 0.560026
+            },
+            "missed_failures_in_candidates": {
+              "median": 3.0,
+              "min": 3.0,
+              "max": 3.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.03648,
+              "min": 0.03648,
+              "max": 0.03648
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 333,
+              "time_to_first_failure_sec": 0.547077,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.560026,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.363474,
+              "extra_overhead_sec": 0.03648
+            },
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 333,
+              "time_to_first_failure_sec": 0.542658,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.560026,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.37672,
+              "extra_overhead_sec": 0.03648
+            },
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 0,
+              "first_fail_rank": 333,
+              "time_to_first_failure_sec": 0.545662,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.560026,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 1.376678,
+              "extra_overhead_sec": 0.03648
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.193409,
+              "min": 0.191826,
+              "max": 0.194677
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.998021,
+              "min": 0.998021,
+              "max": 0.998021
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.03727,
+              "min": 0.037213,
+              "max": 0.037332
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 3,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.193409,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998021,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.371615,
+              "extra_overhead_sec": 0.037213
+            },
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 3,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.194677,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998021,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.384881,
+              "extra_overhead_sec": 0.03727
+            },
+            {
+              "total_tests": 758,
+              "total_failures": 3,
+              "candidate_count": 3,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.191826,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998021,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.360394,
+              "extra_overhead_sec": 0.037332
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "tomlkit_12_d41d237",
+      "commit": "d41d237103c368c28a760bf57ed5b3d5e6b0c504",
+      "short_commit": "d41d237",
+      "date": "2026-11-07",
+      "subject": "Fix array-of-tables slice assignment serialization (#631)",
+      "changed_code_lines": 6,
+      "total_tests": 754,
+      "total_failures": 10,
+      "candidate_count": 12,
+      "coverage_build_time_sec": 3.7519,
+      "strategies": {
+        "original": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 344.0,
+              "min": 344.0,
+              "max": 344.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.572599,
+              "min": 0.553254,
+              "max": 0.580847
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.537533,
+              "min": 0.537533,
+              "max": 0.537533
+            },
+            "missed_failures_in_candidates": {
+              "median": 10.0,
+              "min": 10.0,
+              "max": 10.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.035068,
+              "min": 0.035068,
+              "max": 0.035068
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 0,
+              "first_fail_rank": 344,
+              "time_to_first_failure_sec": 0.553254,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.537533,
+              "missed_failures_in_candidates": 10,
+              "total_wall_sec": 1.5006,
+              "extra_overhead_sec": 0.035068
+            },
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 0,
+              "first_fail_rank": 344,
+              "time_to_first_failure_sec": 0.572599,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.537533,
+              "missed_failures_in_candidates": 10,
+              "total_wall_sec": 1.574383,
+              "extra_overhead_sec": 0.035068
+            },
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 0,
+              "first_fail_rank": 344,
+              "time_to_first_failure_sec": 0.580847,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.537533,
+              "missed_failures_in_candidates": 10,
+              "total_wall_sec": 1.558901,
+              "extra_overhead_sec": 0.035068
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        },
+        "rule": {
+          "summary": {
+            "num_runs": 3,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.196403,
+              "min": 0.189512,
+              "max": 0.200082
+            },
+            "top5_fault_ratio": {
+              "median": 0.5,
+              "min": 0.5,
+              "max": 0.5
+            },
+            "apfd": {
+              "median": 0.992838,
+              "min": 0.992838,
+              "max": 0.992838
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.035904,
+              "min": 0.035794,
+              "max": 0.036008
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 12,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.196403,
+              "top5_fault_ratio": 0.5,
+              "apfd": 0.992838,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.504443,
+              "extra_overhead_sec": 0.036008
+            },
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 12,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.200082,
+              "top5_fault_ratio": 0.5,
+              "apfd": 0.992838,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.555582,
+              "extra_overhead_sec": 0.035904
+            },
+            {
+              "total_tests": 754,
+              "total_failures": 10,
+              "candidate_count": 12,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.189512,
+              "top5_fault_ratio": 0.5,
+              "apfd": 0.992838,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 1.492202,
+              "extra_overhead_sec": 0.035794
+            }
+          ],
+          "meta": [
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            },
+            {
+              "fallback_used": false,
+              "fallback_reason": "",
+              "cost_usd": 0.0,
+              "llm_latency_sec": 0.0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

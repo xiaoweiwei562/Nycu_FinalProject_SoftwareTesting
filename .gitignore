@@ -230,3 +230,4 @@ __pycache__/
 tmp_*/
 logs/llm_audit/
 benchmarks/results/llm_audit/
+**/llm_audit/

@@ -105,6 +105,7 @@ def build_coverage_map(
         data_file = tmp / ".coverage"
 
         env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["RTP_COV_DATA_FILE"] = str(data_file)
         if source_dir:
             src_abs = str((repo_path / source_dir).resolve())

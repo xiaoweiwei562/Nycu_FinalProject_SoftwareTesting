@@ -155,6 +155,7 @@ def run_ordered_tests(
         results_file = tmp / "results.json"
 
         env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["RTP_ORDER_FILE"] = str(order_file)
         env["RTP_RESULTS_FILE"] = str(results_file)
         env["RTP_STOP_ON_FAIL"] = "1" if stop_on_first_fail else "0"

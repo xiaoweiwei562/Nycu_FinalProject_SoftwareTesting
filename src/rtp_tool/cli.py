@@ -1,0 +1,250 @@
+"""Command-line interface for rtp-tool."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+import time
+
+from .coverage_mapper import CoverageMap, build_coverage_map
+from .diff_parser import get_git_diff, parse_unified_diff
+from .llm_prioritizer import LLMConfig, prioritize_by_llm
+from .metrics import aggregate_runs, compute_metrics
+from .pytest_runner import collect_tests, run_ordered_tests
+from .rule_prioritizer import PrioritizationResult, prioritize_by_rule
+
+
+def _load_or_build_coverage(args: argparse.Namespace) -> CoverageMap | None:
+    if args.coverage_map:
+        cov_path = Path(args.coverage_map)
+        if cov_path.is_file():
+            return CoverageMap.load(cov_path)
+    return None
+
+
+def _cmd_build_coverage(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    out = Path(args.output).resolve()
+    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    cov_map = build_coverage_map(
+        repo_path=repo,
+        output_path=out,
+        source_dir=args.source_dir,
+        pytest_args=pytest_args,
+    )
+    print(
+        json.dumps(
+            {
+                "output": str(out),
+                "build_time_sec": cov_map.build_time_sec,
+                "total_tests": cov_map.total_tests,
+                "mapped_tests": cov_map.mapped_tests,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _prioritize_once(
+    args: argparse.Namespace,
+    repo: Path,
+) -> tuple[PrioritizationResult, float]:
+    t0 = time.perf_counter()
+    pathspecs = [args.diff_path] if args.diff_path else None
+    raw_diff = get_git_diff(repo, base_ref=args.base_ref, pathspecs=pathspecs)
+    diff = parse_unified_diff(raw_diff)
+    diff_sec = time.perf_counter() - t0
+
+    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    all_tests = collect_tests(repo, pytest_args=pytest_args)
+    cov_map = _load_or_build_coverage(args)
+
+    if args.strategy == "original":
+        return (
+            PrioritizationResult(
+                strategy="original",
+                ordered_tests=all_tests,
+                candidates=[],
+                latency_sec=round(diff_sec, 6),
+            ),
+            diff_sec,
+        )
+
+    rule_res = prioritize_by_rule(diff, cov_map, all_tests)
+    if args.strategy == "rule":
+        overhead = diff_sec + rule_res.latency_sec
+        return rule_res, overhead
+
+    if args.strategy == "llm":
+        cfg = LLMConfig(
+            provider=args.provider,
+            model=args.model,
+            base_url=args.base_url,
+            timeout_sec=args.timeout,
+            audit_dir=Path(args.audit_dir) if args.audit_dir else None,
+        )
+        llm_res = prioritize_by_llm(
+            diff=diff,
+            rule_result=rule_res,
+            all_tests=all_tests,
+            config=cfg,
+            repo_path=repo,
+        )
+        overhead = diff_sec + rule_res.latency_sec + llm_res.latency_sec
+        return llm_res, overhead
+
+    raise ValueError(f"Unsupported strategy: {args.strategy}")
+
+
+def _cmd_prioritize(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    result, overhead = _prioritize_once(args, repo)
+    payload = asdict(result)
+    payload["total_overhead_sec"] = round(overhead, 6)
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    else:
+        print(text)
+    return 0
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    result, overhead = _prioritize_once(args, repo)
+    exec_res = run_ordered_tests(
+        repo_path=repo,
+        ordered_nodeids=result.ordered_tests,
+        extra_overhead_sec=overhead,
+        stop_on_first_fail=args.stop_on_first_fail,
+        pytest_args=pytest_args,
+    )
+    metrics = compute_metrics(exec_res, result.candidates)
+    payload = {
+        "strategy": result.strategy,
+        "fallback_used": result.fallback_used,
+        "fallback_reason": result.fallback_reason,
+        "candidate_count": len(result.candidates),
+        "prioritization_overhead_sec": round(overhead, 6),
+        "prompt_tokens": result.prompt_tokens,
+        "completion_tokens": result.completion_tokens,
+        "estimated_cost_usd": result.estimated_cost_usd,
+        "audit_log_path": result.audit_log_path,
+        "metrics": metrics.to_dict(),
+        "failed_tests": [
+            {"rank": r.rank, "nodeid": r.nodeid, "elapsed_sec": r.elapsed_sec}
+            for r in exec_res.failed_records
+        ],
+    }
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    else:
+        print(text)
+    return 0
+
+
+def _cmd_benchmark(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    runs = []
+    last_result = None
+    for _ in range(args.runs):
+        res, overhead = _prioritize_once(args, repo)
+        last_result = res
+        exec_res = run_ordered_tests(
+            repo_path=repo,
+            ordered_nodeids=res.ordered_tests,
+            extra_overhead_sec=overhead,
+            pytest_args=pytest_args,
+        )
+        runs.append(compute_metrics(exec_res, res.candidates))
+    summary = aggregate_runs(runs)
+    payload = {
+        "strategy": args.strategy,
+        "runs": [r.to_dict() for r in runs],
+        "summary": summary.to_dict(),
+        "fallback_used": last_result.fallback_used if last_result else False,
+    }
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    else:
+        print(text)
+    return 0
+
+
+def _add_common_prioritize_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--repo", required=True, help="Path to target git repository")
+    parser.add_argument(
+        "--strategy",
+        choices=["original", "rule", "llm"],
+        default="rule",
+        help="Prioritization strategy",
+    )
+    parser.add_argument("--coverage-map", default=None, help="Path to JSON coverage map")
+    parser.add_argument("--base-ref", default=None, help="Optional git base ref for diff")
+    parser.add_argument("--diff-path", default=None, help="Optional pathspec filter for git diff")
+    parser.add_argument("--pytest-args", default="", help="Extra pytest args")
+    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "openai"])
+    parser.add_argument("--model", default=None, help="LLM model name override")
+    parser.add_argument("--base-url", default=None, help="OpenAI-compatible base URL override")
+    parser.add_argument("--timeout", type=float, default=30.0, help="LLM request timeout (s)")
+    parser.add_argument("--audit-dir", default="logs/llm_audit", help="Directory for LLM audit JSON logs")
+    parser.add_argument("--output", default=None, help="Write JSON output to file")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="rtp-tool",
+        description="LLM Assisted Regression Test Prioritization Tool (Group 29)",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_cov = sub.add_parser("build-coverage", help="Build per-test coverage map for a repo")
+    p_cov.add_argument("--repo", required=True, help="Path to target git repository")
+    p_cov.add_argument("--output", required=True, help="Output JSON path for coverage map")
+    p_cov.add_argument("--source-dir", default=None, help="Source subdir to measure (e.g. tomlkit)")
+    p_cov.add_argument("--pytest-args", default="", help="Extra pytest args")
+    p_cov.set_defaults(func=_cmd_build_coverage)
+
+    p_pri = sub.add_parser("prioritize", help="Compute prioritized test ordering only")
+    _add_common_prioritize_args(p_pri)
+    p_pri.set_defaults(func=_cmd_prioritize)
+
+    p_run = sub.add_parser("run", help="Prioritize and execute pytest suite")
+    _add_common_prioritize_args(p_run)
+    p_run.add_argument("--stop-on-first-fail", action="store_true")
+    p_run.set_defaults(func=_cmd_run)
+
+    p_bench = sub.add_parser("benchmark", help="Run prioritization + execution N times and aggregate")
+    _add_common_prioritize_args(p_bench)
+    p_bench.add_argument("--runs", type=int, default=3)
+    p_bench.set_defaults(func=_cmd_benchmark)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except Exception as exc:  # pragma: no cover - top-level CLI guard
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

@@ -218,3 +218,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# rtp-tool local artifacts
+benchmarks/repos/
+.coverage
+.coverage.*
+*.egg-info/
+__pycache__/
+.env
+.pytest_cache/
+tmp_*/
+logs/llm_audit/

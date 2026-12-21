@@ -1,94 +1,86 @@
 # Test Strategy Document
 
-Group 29 / Category 4 (Testing Tool Development) / `rtp-tool`  
-測試工具 `pytest` + `coverage.py` + `Hypothesis` + 自寫的 mutation testing + GitHub Actions CI
+Group 29 / Category 4 (Testing Tool Development) / `rtp-tool`
+
+這份文件測的是工具自己。工具如果有 bug，實驗結果就不能相信。使用的工具是 `pytest`、`coverage.py`、`Hypothesis`、自己寫的 mutation testing 跟 GitHub Actions。
 
 ## 1. Testing Scope
 
-### 有測的部分 (In Scope)
-- `rtp_tool.diff_parser`: 解析 `git diff -U0`，分類成 `code_change` / `non_code_only` / `no_change`，找出 base line number
-- `rtp_tool.coverage_mapper`: 透過 pytest plugin 在每個測試呼叫 `cov.switch_context(item.nodeid)`，存成 per-test coverage JSON
-- `rtp_tool.rule_prioritizer`: 依重疊的 changed lines 數量排序，同分照原本順序，缺資料時退回原順序
-- `rtp_tool.lexical_prioritizer`: 不呼叫 LLM 的對照組，只看 `git diff` 識別字跟測試名稱重疊幾個 token 來排 candidate，同分照 rule 順序，0 候選退回 rule
-- `rtp_tool.hybrid_prioritizer`: 用 Reciprocal Rank Fusion 把 rule 跟 LLM 兩份排名合併，LLM 退回時直接用 rule
-- `rtp_tool.mutation`: 產生單行 mutant (比較運算子 / `and` `or` / `+` `-` / 布林與整數常數 / 拿掉 `not`)，用來在 Study 2 植入只有舊測試抓得到的 regression
-- `rtp_tool.llm_prioritizer`: 組裝不含失敗資訊的 prompt，支援 gemini / deepseek / groq / openai / claude_cli (透過 Claude Code CLI print mode) / mock，檢查回傳 JSON 跟 ID / 名稱白名單，出錯退回 rule 排序並寫 log
-- `rtp_tool.pytest_runner`: 收集測試清單，照指定順序執行並記錄時間
-- `rtp_tool.metrics`: 計算 `first_fail_rank`、`TTFF`、`top5_fault_ratio`、`APFD`、`missed_failures_in_candidates` 跟 median / range
-- `rtp_tool.cli`: `build-coverage`、`prioritize`、`run`、`benchmark` 四個指令，`--strategy` 可選 `original` / `rule` / `lexical` / `llm` / `rrf`
-- E2E 整合測試: 建一個暫時的 git repo，跑完 baseline coverage → 改壞程式 → 執行 `original` / `rule` / `llm (mock)` 流程
-
-### 不放進 CI 的部分 (Out of Scope)
-- CI 上不直接打真實付費 LLM API，避免放 API key 跟 rate limit 影響穩定性，改用 mock 跟 HTTP stub 測協定和 fallback
-- 不測 TOMLKit 本身的功能對不對，只確認選來的 bug-fix commit 滿足「修正後全過、撤回後失敗」
+| | 內容 | 怎麼測 |
+| :--- | :--- | :--- |
+| 有測 | 解析改動、記錄 coverage、六種排法、檢查 LLM 的回答、照順序執行、算分數、四個指令 | 單元測試、隨機輸入、錯誤模擬、整條流程跑一次，再故意改壞工具看測試有沒有發現 |
+| 沒有測 | 在 CI 上呼叫真的 LLM；TOMLKit 自己的功能對不對 | CI 不放 API key，改用假的回應。TOMLKit 只確認原版全部通過、改壞後會失敗 |
 
 ## 2. Risk Assessment
 
-| ID | 風險 | 影響 | 機率 | 處理方式 |
-| :--- | :--- | :---: | :---: | :--- |
-| R1 | LLM 編出不存在的測試名稱 | High | High | 用 `ordered_ids` (1..N) 跟 `ordered_tests` 白名單檢查，出現未知項目就退回 rule 排序 |
-| R2 | LLM 回傳格式不是 JSON 或空清單 | High | Med | 開 JSON mode，去掉 code fence 後用 `json.loads` 檢查型別，失敗就 fallback |
-| R3 | API timeout、429、413 或 5xx | High | Med | prompt 上限 120 個候選，設 timeout 跟 429 retry，還是失敗就改用 rule 排序 |
-| R4 | 缺 coverage map 或只改了文件檔 | Med | Med | 明確判斷 `missing_coverage_map`、`non_code_only`、`no_change`、`no_candidates`，退回原順序並跳過 LLM |
-| R5 | coverage 沒區分 parametrized test ID | High | Med | 寫小型 pytest plugin 切換 context 到完整 `item.nodeid` |
-| R6 | 測試失敗結果不小心塞進 prompt | Critical | Low | `build_prompt` 函式不收執行結果物件，單元測試確認 prompt 裡沒有 `FAILED` |
-| R7 | LLM 的提升其實只是測試名稱剛好對上 diff | High | High | 加 `lexical` 對照組 (同樣輸入但只做字串比對)，並用 mutant 植入的 regression 只讓舊測試去抓 |
-| R8 | line coverage 很高但測試其實抓不到錯 | High | Med | 對工具自己跑 mutation testing (第 7 節)，針對存活的 mutant 補測試 |
-| R9 | mutant 套用到錯的位置或改壞語法 | High | Low | `apply_mutant` 先比對原文字，不符就 `ValueError`；產生後一律重新 `ast.parse`，實驗結束還原檔案 |
-| R10 | 跑實驗時把額度用完 (429 / CLI 用量上限) 誤記成模型 fallback | High | Med | `run_mutation_study.py` 遇到這類錯誤會等待後重送，不寫進結果 |
+| 風險 | 影響 | 處理方式 |
+| :--- | :---: | :--- |
+| 工具沒有真的跑到測試，卻回報「沒有失敗」 | Critical | import 失敗、參數打錯、coverage 是空的，都直接停下來報錯；有測試失敗時離開碼是 1，跟 pytest 一樣 |
+| 測試結果漏進給 LLM 的內容 | Critical | `build_prompt()` 不接收執行結果；444 份呼叫紀錄全部檢查過 |
+| API key 外洩 | Critical | key 只放在 HTTP 標頭，錯誤訊息跟紀錄檔都會把它遮掉 |
+| LLM 編出不存在的測試 | High | 只讓它回答編號 1 到 N，超出範圍就退回 rule 的順序 |
+| LLM 回答壞掉、逾時、被限速 | High | 檢查 JSON；被限速 (429) 最多重試 2 次；還是失敗就退回 rule，不會當掉 |
+| 改到的行沒有任何測試跑過 | High | 改用整個函式找測試；還是沒有就照原本順序全部跑 |
+| LLM 的進步其實只是名稱剛好對上 | High | 加對照組 `lexical`，並另外做 Study 2 |
+| 測試很多、coverage 很高，但抓不到錯 | High | Mutation testing：故意改壞工具，看測試會不會失敗 |
+| 改壞程式時改到錯的地方，或忘記還原 | High | 先比對原本的文字，不符就停；不管成功或失敗，結束時一定還原 |
 
 ## 3. Equivalence Partitioning (EP)
 
-| 模組 | 等價類 | 輸入 | 預期結果 |
-| :--- | :--- | :--- | :--- |
-| `diff_parser` | EP1 | 有改到 `.py` 程式碼行 | `diff_category = "code_change"` |
-| `diff_parser` | EP2 | 只改 `.md` 或 `.toml` | `diff_category = "non_code_only"` |
-| `diff_parser` | EP3 | 空字串、空白或只有 chmod | `diff_category = "no_change"` |
-| `rule_prioritizer` | EP4 | `coverage_map = None` | `fallback_used = True`，保留原順序 |
-| `llm_prioritizer` | EP5 | 合法 JSON / 有 markdown fence / `ordered_ids` | 照 LLM 結果排前面，其餘自動補在後面 |
-| `llm_prioritizer` | EP6 | 壞掉的 JSON / 幻覺名稱 / 越界 ID / 空陣列 | `fallback_used = True`，退回 rule 順序 |
-| `lexical_prioritizer` | EP7 | 測試名稱有 / 沒有跟 diff 共用 token | 有共用的排前面 / 完全照 rule 順序 |
-| `mutation` | EP8 | 六種 operator 各一行 (`CMP` / `BOOL` / `ARITH` / `CONST_BOOL` / `CONST_INT` / `NOT_DROP`) | 每種都產生對應替換，且只改到那一行 |
-| `mutation` | EP9 | 鏈式比較、跨行運算式、含非 ASCII 字元的行、括號包住的運算元 | 不產生 mutant (位置算不準就跳過) |
+每一類至少測一個。
+
+| 輸入 | 分成哪幾類 | 測試檔 |
+| :--- | :--- | :--- |
+| 改動內容 | 有改程式 / 只改文件或設定 / 沒有改 / 只有改檔名 / 檔名有中文 / 跨很多檔案 | `test_diff_parser_ep_bva.py`、`test_bug_regressions.py`、`test_loud_failures.py` |
+| coverage 紀錄 | 有 / 沒有給 / 檔案不存在 / 是空的 / 跟現在的版本對不上 | `test_rule_prioritizer_bva.py`、`test_loud_failures.py` |
+| 改到的那一行 | 有測試跑過 / 沒有測試跑過，但在函式裡 (預設參數、decorator、註解) / 在函式外面 | `test_function_fallback.py` |
+| LLM 的回答 | 正確的 JSON / 包在 markdown 裡 / 壞掉的 JSON / 空的 / 編號超出範圍 / 編號不是整數 | `test_llm_prioritizer_faults.py`、`test_prompt_and_reply.py` |
+| 測試的結果 | 通過 / 測試本體失敗 / 收尾 (teardown) 失敗 / 其中一個 subtest 失敗 / 連 import 都失敗 | `test_loud_failures.py` |
+| 測試名稱 | 跟改動內容有共同的字 / 沒有共同的字 | `test_lexical_prioritizer.py` |
+| 要改壞的程式 | 六種運算子各一行 / 位置算不準的寫法 (跳過不改) | `test_mutation.py` |
 
 ## 4. Boundary Value Analysis (BVA)
 
-| 項目 | 邊界值 | 預期行為 | 測試函式 |
-| :--- | :---: | :--- | :--- |
-| 改動 `.py` 行數 | `0` | 分類為 `no_change` 或 `non_code_only` | `test_ep_no_change_empty_string` |
-| 改動 `.py` 行數 | `1` | 正確記下那 1 行 | `test_bva_single_changed_code_line` |
-| 純新增 hunk | `old_start=0, old_count=0` | 對應到鄰近的 `max(1, 0) = 1` | `test_bva_pure_addition_maps_to_adjacent_base_line` |
-| candidate tests 數量 | `0` | 退回原順序並跳過 LLM 呼叫 | `test_bva_zero_candidates` |
-| candidate tests 數量 | `1` | 把那個測試放第 1 個 | `test_bva_single_candidate_moves_to_front` |
-| 同分排序 | `score_A == score_B` | 保留原本收集順序 | `test_multiple_candidates_descending_overlap_and_stable_tiebreak` |
-| 候選超過上限 | `N = 151 > max_count` | 保留前一半 rule 順序，另一半依 diff 關鍵字補進來 | `test_select_prompt_candidates_promotes_lexical_matches` |
-| APFD 分母 | `n=0` 或 `m=0` | 回傳 `None`，不會除以零 | `test_compute_apfd_exact_formula` |
-| Top-5 邊界 | 失敗在第 `5` / `6` 名 | 第 5 名算進 Top-5，第 6 名不算 | `test_top5_ratio_is_not_symmetric_around_rank_five` |
-| `lexical` 候選數 | `0` / `1` | 退回 rule 順序 / 該測試留在第 1 個 | `test_bva_zero_candidates_falls_back_to_rule_order`、`test_bva_single_candidate_stays_first` |
-| mutant 來源 | 空字串 / 沒有可換的運算子 / 語法錯誤 / 第 `1` 行 | 回傳空清單 (前三種) / 第 1 行可以正常套用 | `test_bva_empty_source_has_no_mutants` 等 3 個、`test_not_without_space_is_skipped_and_first_line_can_be_mutated` |
-| mutant 行號 | 超出檔案行數 / 原文字對不上 | `ValueError`，不會改到別的地方 | `test_fault_apply_rejects_stale_or_out_of_range_mutant` |
+每個上限都測「剛好在界線上」跟「多一步」。
+
+| 界線 | 測了哪些值 | 預期行為 | 測試函式 |
+| :--- | :--- | :--- | :--- |
+| 給 LLM 看的候選上限 120 | 119、120、121 | 120 個以內照順序全部給；121 個時只給 120 個，留下名稱相符的 | `test_up_to_120_candidates_are_all_sent_in_rule_order`、`test_with_121_candidates_one_is_left_out_and_the_matching_name_is_kept` |
+| 附上測試程式碼的上限 15 | 15、16 | 15 個候選以內才附上 | `test_test_source_is_attached_up_to_15_candidates` |
+| LLM 回答的編號 1 到 N | 0、1、N、N+1 | 1 跟 N 接受；0 跟 N+1 拒絕，退回 rule | `test_first_and_last_id_are_accepted_with_their_reasons`、`test_ids_just_outside_the_list_are_rejected` |
+| 候選測試的數量 | 0、1 | 0 個照原本順序，不呼叫 LLM；1 個就排第 1 | `test_bva_zero_candidates`、`test_bva_single_candidate_moves_to_front` |
+| 改動的行數 | 0、1、多行多檔案 | 0 行視為沒有改；其他逐行記下 | `test_ep_no_change_empty_string`、`test_bva_single_changed_code_line`、`test_bva_multiple_lines_and_multiple_files` |
+| 「前 5 名」的界線 | 第 5 名、第 6 名 | 第 5 名算在內，第 6 名不算 | `test_top5_ratio_is_not_symmetric_around_rank_five` |
+| APFD 的極端情況 | 0 個測試、0 個失敗、失敗在第 1 個或最後 1 個 | 前兩種沒有分數；10 個測試時是 0.95 跟 0.05 | `test_apfd_at_the_best_and_worst_possible_position`、`test_a_run_without_any_failure_has_no_rank_and_no_apfd` |
+| 函式的範圍 | 第一行、最後一行、上下各多一行 | 範圍內才會用整個函式找測試 | `test_bva_first_and_last_line_of_a_function_and_the_lines_next_to_it` |
+| 要改壞的行號 | 0、最後一行、最後一行 + 1 | 只接受檔案裡真的有的行 | `test_mutant_can_change_the_last_line_but_not_the_one_after` |
+| 名稱與改動內容的長度上限 | 剛好在上限、差 1 個字 | 超過才截短 | `test_long_names_are_shortened_only_beyond_85_characters`、`test_test_source_and_diff_are_cut_only_when_longer_than_the_limit` |
 
 ## 5. Property-Based Testing (Hypothesis)
 
-除了手寫 EP / BVA 之外，另用 `Hypothesis` 在 `tests/test_properties_hypothesis.py` 自動產生隨機輸入檢查不變量 (invariants):
-- `diff_parser` 收到任意 Unicode 字串都不會 crash，且分類與行號恆合法
-- `rule_prioritizer` 輸出永遠是完整排列 (不重複、不遺漏)，candidate 分數單調非遞增且固定排在最前面
-- `metrics.compute_apfd` 結果恆在 `[0.0, 1.0]`，把失敗全移到最前面得到的 APFD 必定大於等於原本結果
-- `hybrid_prioritizer.prioritize_by_rrf` 輸出永遠是完整排列，當 rule 跟 LLM 都把同一個測試排第 1 名時，融合結果一定維持第 1 名
-- `lexical_prioritizer.prioritize_by_lexical` 輸出永遠是完整排列，candidate 還是排在最前面，重疊分數單調非遞增 (`tests/test_lexical_prioritizer.py`)
-- `mutation.generate_mutants` 產生的每個 mutant 套用後都還能 `ast.parse`，而且剛好只改到 1 行、行數不變 (`tests/test_mutation.py`)
+11 項規則，每項自動產生 60 到 200 組隨機輸入：
 
-## 6. Fault Injection & CI
+- 任何文字都不會讓 `diff_parser` 當掉；格式正確的 git diff 一定對應到正確的行
+- `rule`、`additional`、`lexical`、`rrf` 的結果一定是每個測試剛好出現一次，候選在前面，分數由高到低
+- 不管 LLM 回答什麼編號，結果不是被拒絕，就是每個測試剛好出現一次
+- APFD 一定在 0 到 1 之間，把失敗的測試往前移，分數不會變低
+- `rule` 跟 LLM 都排第 1 的測試，合併之後還是第 1
+- 每個改壞的版本都還是合法的程式，而且剛好只改一行
 
-- 模擬過的錯誤包含: malformed JSON、unknown test name、out-of-range ID、empty list、`requests.Timeout`、`requests.ConnectionError`、missing API key、unsupported provider，以及 `claude_cli` 的 CLI 回報錯誤 (例如用量上限)、輸出不是 JSON、`subprocess.TimeoutExpired`、找不到執行檔 (`tests/test_claude_cli_provider.py`，用 stub 取代 `subprocess.run`，CI 不會真的啟動 CLI)
-- GitHub Actions 設定在 `.github/workflows/ci.yml`，每次 push / PR 到 `main` 會在 Ubuntu Python 3.12 跑 `coverage run --source=rtp_tool -m pytest -v` 跟 `coverage report -m --fail-under=85`
-- 目前結果: 94 passed, 0 failed，總 line coverage 95% (`rule_prioritizer.py` 100%, `lexical_prioritizer.py` 100%, `hybrid_prioritizer.py` 100%, `diff_parser.py` 100%, `metrics.py` 98%, `cli.py` 98%, `pytest_runner.py` 96%, `coverage_mapper.py` 95%, `mutation.py` 95%, `llm_prioritizer.py` 92%)
+## 6. Fault Injection 與 CI
 
-## 7. Mutation Testing (測工具自己的測試)
+- 模擬的錯誤：壞掉的 JSON、空的回答、亂編的編號或名稱、逾時、連線失敗、HTTP 400 / 413 / 429 / 503、缺少 API key、不支援的 provider、Claude Code 沒有安裝或額度用完。每一種都確認會退回 rule 的順序
+- GitHub Actions 每次上傳都在 Ubuntu 上做兩件事：
+  1. 跑全部測試，line coverage 低於 85% 就不通過
+  2. 下載 TOMLKit，用存下來的順序重跑 3 個實驗案例 (15 種順序)，跟報告的結果不一樣就不通過 (`benchmarks/replay_check.py`)
 
-line coverage 只代表那一行有被執行，不代表改壞了測試會發現。所以用 `rtp_tool.mutation` 對工具自己的 6 個核心模組產生 181 個單行 mutant，每個 mutant 跑對應的單元測試，測試還全過就算存活 (`benchmarks/self_mutation_score.py`，在暫存資料夾的副本上改，不動工作目錄)。呼叫 LLM、跑 pytest 跟 CLI 的模組 (`llm_prioritizer.py`、`pytest_runner.py`、`coverage_mapper.py`、`cli.py`) 沒有納入
+## 7. Coverage 與 Mutation Testing
 
-| 模組 | Mutants | 補測試前 killed | 補測試後 killed |
+目前 175 個測試全部通過，line coverage 98%。coverage 高只代表那一行有跑到，不代表改壞了會被發現，所以用 `rtp_tool.mutation` 故意改壞工具自己，看測試會不會失敗。
+
+第一輪，6 個核心模組 (commit `d767520`，結果在 `self_mutation_score_before.json` 跟 `self_mutation_score.json`)：
+
+| 模組 | 改壞幾次 | 補測試前發現 | 補測試後發現 |
 | :--- | :---: | :---: | :---: |
 | `rule_prioritizer.py` | 25 | 15 (60%) | 21 (84%) |
 | `lexical_prioritizer.py` | 11 | 5 (45%) | 8 (73%) |
@@ -96,11 +88,49 @@ line coverage 只代表那一行有被執行，不代表改壞了測試會發現
 | `metrics.py` | 20 | 12 (60%) | 20 (100%) |
 | `diff_parser.py` | 34 | 23 (68%) | 31 (91%) |
 | `mutation.py` | 71 | 70 (99%) | 71 (100%) |
-| **TOTAL** | **181** | **133 (73.5%)** | **169 (93.4%)** |
+| **全部** | **181** | **133 (73%)** | **169 (93%)** |
 
-- 補測試前的 mutation score 只有 73.5%，但這些模組的 line coverage 都在 94% 以上
-- 存活的 mutant 裡有真的漏洞。`metrics.py` 把 Top-5 判斷的 `r <= 5` 改成 `r > 5`、把 missed failures 的 `not in` 改成 `in`，原本的測試都沒發現，因為測試資料的失敗剛好排在第 2 跟第 6 名，條件反過來算出來的數字一樣
-- `diff_parser.py` 處理新檔案 (`/dev/null`) 的分支、`get_git_diff()` 的 `base_ref` / `target_ref` 組合，原本也沒有單元測試直接檢查
-- 針對存活的 mutant 補了 11 個測試 (`tests/test_mutation_survivors.py`) 後是 93.4%
-- 剩下 12 個存活的 mutant 只改到計時數字四捨五入的位數 (`round(..., 6)` 改成 `7`)、顯示用的字數上限、沒有對應 hunk 時的預設值，呼叫端觀察不到差別
-- 「補測試前」的定義是不跑 `tests/test_mutation_survivors.py`。重現方式: `python benchmarks/self_mutation_score.py --baseline` (補測試前) 跟 `python benchmarks/self_mutation_score.py` (補測試後)
+- 最明顯的漏洞：`metrics.py` 把「前 5 名」的 `r <= 5` 改成 `r > 5`，對應的測試還是全過，因為測試資料的失敗剛好在第 2 跟第 6 名，條件反過來算出來一樣
+- 補了 11 個測試 (`tests/test_mutation_survivors.py`)。剩下的 12 個只改到「時間四捨五入到第幾位」這類外面看不出差別的地方
+
+第二輪，最後審查時：
+
+- 把每個界線移動一格 (例如 `<=` 改成 `<`)：23 個裡原本只抓到 11 個，因為舊的測試用 151 個候選去測上限，離界線太遠。補測試後抓到 22 個 (`self_mutation_score.py --boundary`)
+- 呼叫 LLM 的模組不在上面 6 個裡，單獨量原本只抓到 97 / 174 (56%)，補測試後 142 / 174 (82%) (`self_mutation_score.py --final`)
+
+## 8. 最後審查修好的 28 個 bug
+
+換另一個 AI 模型從頭審查整個專案後找到的。每一個都先寫出會失敗的測試，再修好。
+
+| 類別 | 問題 | 測試函式 |
+| :--- | :--- | :--- |
+| 讀取 git diff | `.ci/` 這種資料夾，開頭的點被拿掉 | `test_dot_folder_keeps_its_leading_dot` |
+| | 檔名有中文時，改動被算到前一個檔案 | `test_non_ascii_file_name_is_matched_to_the_right_file`、`test_unreadable_header_does_not_credit_the_previous_file` |
+| | 目標是 git repo 的子資料夾時，路徑對不上 | `test_paths_are_relative_when_the_target_is_a_sub_folder` |
+| | 使用者自己的 git 設定會讓解析失敗 | `test_user_git_configuration_does_not_change_the_result` |
+| | 已經 `git add` 的改動看不到 | `test_cli_sees_changes_that_are_already_staged` |
+| | 只改檔名的模組被當成沒有改 | `test_module_renamed_without_edits_selects_the_tests_that_ran_it` |
+| | 改到沒有測試跑過的行 (預設參數、註解) 就找不到候選 | `test_cli_finds_tests_for_a_changed_default_argument` |
+| 記錄 coverage | fixture 裡執行的程式沒有算給用到它的測試 | `test_code_run_by_a_fixture_is_credited_to_the_test` |
+| | 在 Python 3.14 上，同一行只記給第一個跑到的測試 | `test_every_test_is_mapped_whatever_coverage_core_is_the_default` |
+| | 目標專案開了 `relative_files` 時記錄是空的 | `test_relative_files_setting_of_the_target_is_understood` |
+| | 記錄失敗或是空的，也當成成功 | `test_empty_or_broken_coverage_build_is_an_error` |
+| | 記錄已經過期，沒有提醒 | `test_outdated_coverage_map_gives_a_warning` |
+| 執行測試 | 程式壞到連 import 都失敗時，回報「0 個失敗」 | `test_import_error_is_reported_and_not_shown_as_zero_failures` |
+| | pytest 參數打錯時，當成沒有測試 | `test_wrong_pytest_argument_is_reported` |
+| | 目標專案設定了 `-v` 或 `-qq` 時，收集不到測試 | `test_collection_works_with_verbosity_options_of_the_target` |
+| | 測試名稱有中文時對不起來 | `test_non_ascii_test_names_survive_collection_and_ordering` |
+| | 收尾 (teardown) 的失敗沒有算進去 | `test_failures_in_teardown_and_in_later_subtests_are_counted` |
+| | 第二個以後的 subtest 失敗沒有算進去 | 同上 |
+| | 設定「遇到第一個失敗就停」，還是多跑一個 | `test_stop_on_first_fail_runs_nothing_after_it_and_leaves_unknown_metrics_empty` |
+| 呼叫 LLM | API key 會出現在錯誤訊息跟紀錄檔 | `test_gemini_key_never_reaches_the_url_the_error_text_or_the_log`、`test_key_in_a_custom_base_url_is_masked_in_the_error_text` |
+| | 空的回答沒有正常退回 | `test_empty_openai_reply_falls_back_to_rule` |
+| | 附上測試程式碼的功能因為路徑不對，從來沒有生效 | `test_test_source_is_attached_when_nodeid_has_a_path_prefix` |
+| | 伺服器說明的錯誤原因沒有記下來 | `test_server_explanation_is_kept_without_the_key` |
+| | 很長的 CHANGELOG 會把程式的改動擠出題目 | `test_long_changelog_does_not_push_the_code_out_of_the_prompt` |
+| 指令列 | coverage 檔名打錯時沒有提醒 | `test_missing_coverage_file_is_reported_instead_of_ignored` |
+| | `--pytest-args` 裡有引號或反斜線時會拆錯 | `test_pytest_args_keep_quoted_values_and_windows_paths` |
+| | `--pytest-args` 的值用 `-` 開頭時被拒絕 | `test_outdated_coverage_map_gives_a_warning` |
+| | 中文 Windows 上印出特殊字元會當掉 | `test_result_is_printed_even_if_the_console_lacks_a_character` |
+
+這些 bug 沒有影響實驗的名次。修好之後把 52 個案例的候選跟排序全部重算，再抽 8 個案例實際重跑 32 種順序，都跟原本存的結果一樣。唯一有影響的是「附上測試程式碼」，所以結論只適用於 LLM 看不到測試程式碼的情況。

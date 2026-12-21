@@ -110,18 +110,18 @@ def fig2_apfd_comparison(cases: list[dict], out_path: Path) -> None:
     ax.bar(x + w, llm_plot, width=w, label="llm", color=COLORS["llm"])
 
     ax.axvline(x=11.5, color="#94A3B8", linestyle="--", linewidth=1.0)
-    ax.set_ylim(0, 1.14)
+    ax.set_ylim(0, 1.18)
     ax.set_ylabel("APFD (higher is better)", fontsize=10, color="#1E293B")
-    ax.set_title("APFD comparison per case and overall", fontsize=12, fontweight="bold", color="#0F172A", pad=12)
+    ax.set_title("APFD comparison per case and overall", fontsize=12, fontweight="bold", color="#0F172A", pad=22)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.6)
     _style_ax(ax)
-    ax.legend(loc="lower left", frameon=False, fontsize=9.2, ncol=3)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), frameon=False, fontsize=9, ncol=3)
 
     for idx in (12, 13):
-        ax.text(idx - w, orig_plot[idx] + 0.02, f"{orig_plot[idx]:.3f}", ha="center", fontsize=6.4, color="#64748B")
-        ax.text(idx, rule_plot[idx] + 0.02, f"{rule_plot[idx]:.3f}", ha="center", fontsize=6.4, color=COLORS["rule"], fontweight="bold")
-        ax.text(idx + w, llm_plot[idx] + 0.02, f"{llm_plot[idx]:.3f}", ha="center", fontsize=6.4, color=COLORS["llm"], fontweight="bold")
+        ax.text(idx - w, orig_plot[idx] + 0.02, f"{orig_plot[idx]:.3f}", ha="center", fontsize=6.0, color="#64748B")
+        ax.text(idx - 0.04, rule_plot[idx] + 0.02, f"{rule_plot[idx]:.3f}", ha="center", fontsize=6.0, color=COLORS["rule"], fontweight="bold")
+        ax.text(idx + w + 0.04, llm_plot[idx] + 0.02, f"{llm_plot[idx]:.3f}", ha="center", fontsize=6.0, color=COLORS["llm"], fontweight="bold")
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, facecolor="#FFFFFF")
@@ -151,12 +151,13 @@ def fig3_ttff_breakdown(cases: list[dict], out_path: Path) -> None:
     ax.bar(x + w, llm_exec, width=w, label="llm: test execution", color=COLORS["llm"])
     ax.bar(x + w, llm_api, width=w, bottom=llm_exec, label="llm: API wait (incl. retry)", color=COLORS["api"])
 
+    ax.set_ylim(0, 26)
     ax.set_ylabel("TTFF (seconds, lower is better)", fontsize=10, color="#1E293B")
-    ax.set_title("Time-to-first-failure (TTFF) breakdown", fontsize=12, fontweight="bold", color="#0F172A", pad=12)
+    ax.set_title("Time-to-first-failure (TTFF) breakdown", fontsize=12, fontweight="bold", color="#0F172A", pad=22)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.8)
     _style_ax(ax)
-    ax.legend(loc="upper left", frameon=False, fontsize=9, ncol=2)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), frameon=False, fontsize=8.5, ncol=4)
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, facecolor="#FFFFFF")

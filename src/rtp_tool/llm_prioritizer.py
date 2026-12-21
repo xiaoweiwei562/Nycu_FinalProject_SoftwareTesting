@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import time
 from typing import Callable
 
@@ -23,8 +25,11 @@ _DEFAULT_MODELS = {
     "deepseek": "deepseek-chat",
     "groq": "openai/gpt-oss-120b",
     "openai": "gpt-4o-mini",
+    "claude_cli": "claude-sonnet-5-5",
     "mock": "mock-model",
 }
+
+_CLAUDE_CLI_SYSTEM_PROMPT = "You are a JSON API. Reply with one JSON object and nothing else."
 
 # Approximate per-1M token pricing (USD) used for budget tracking.
 _PRICING_PER_1M: dict[str, tuple[float, float]] = {
@@ -129,6 +134,7 @@ class LLMConfig:
     top_k_output: int = 15
     use_index_ids: bool = True
     json_mode: bool = True
+    cli_path: str = "claude"
     audit_dir: Path | None = None
 
     @property
@@ -143,6 +149,7 @@ class LLMResponse:
     text: str
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cost_usd: float | None = None
 
 
 def estimate_cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float:
@@ -446,6 +453,63 @@ def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
     )
 
 
+def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
+    """Call Claude through the Claude Code CLI in print mode (uses the logged-in account).
+
+    The CLI runs in an empty temporary folder with no tools, no saved settings
+    and a fixed system prompt, so the model only sees ``prompt``. Print mode has
+    no temperature or JSON-mode switch; the validator handles malformed output.
+    """
+    cmd = [
+        config.cli_path,
+        "-p",
+        "--model", config.resolved_model,
+        "--output-format", "json",
+        "--tools", "",
+        "--setting-sources", "",
+        "--no-session-persistence",
+        "--system-prompt", _CLAUDE_CLI_SYSTEM_PROMPT,
+    ]
+    try:
+        with tempfile.TemporaryDirectory(prefix="rtp_claude_") as workdir:
+            proc = subprocess.run(
+                cmd,
+                input=prompt,
+                cwd=workdir,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=config.timeout_sec,
+            )
+    except FileNotFoundError as exc:
+        raise RuntimeError(f"missing_cli: {config.cli_path} not found") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError(f"timeout: claude cli exceeded {config.timeout_sec}s") from exc
+
+    try:
+        body = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        detail = (proc.stderr or proc.stdout or "").strip()[:200]
+        raise RuntimeError(f"claude_cli_error: exit {proc.returncode}: {detail}") from exc
+    if not isinstance(body, dict) or body.get("is_error") or "result" not in body:
+        detail = str(body.get("result", body) if isinstance(body, dict) else body)[:200]
+        raise RuntimeError(f"claude_cli_error: {detail}")
+
+    usage = body.get("usage") or {}
+    prompt_tokens = sum(
+        int(usage.get(key) or 0)
+        for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+    )
+    cost = body.get("total_cost_usd")
+    return LLMResponse(
+        text=str(body["result"]),
+        prompt_tokens=prompt_tokens,
+        completion_tokens=int(usage.get("output_tokens") or 0),
+        cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
+    )
+
+
 def _save_audit_log(audit_dir: Path, record: dict) -> str:
     audit_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
@@ -491,6 +555,7 @@ def prioritize_by_llm(
     raw_text = ""
     prompt_tokens = 0
     completion_tokens = 0
+    reported_cost: float | None = None
     fallback_used = False
     fallback_reason = ""
     final_order = list(rule_result.ordered_tests)
@@ -517,6 +582,12 @@ def prioritize_by_llm(
             raw_text = llm_resp.text
             prompt_tokens = llm_resp.prompt_tokens
             completion_tokens = llm_resp.completion_tokens
+        elif cfg.provider == "claude_cli":
+            llm_resp = _call_claude_cli(prompt, cfg)
+            raw_text = llm_resp.text
+            prompt_tokens = llm_resp.prompt_tokens
+            completion_tokens = llm_resp.completion_tokens
+            reported_cost = llm_resp.cost_usd
         else:
             raise ValueError(f"unsupported_provider: {cfg.provider}")
 
@@ -538,7 +609,11 @@ def prioritize_by_llm(
         fallback_reason = str(exc)
 
     latency_sec = round(time.perf_counter() - t0, 6)
-    cost_usd = estimate_cost_usd(cfg.resolved_model, prompt_tokens, completion_tokens)
+    cost_usd = (
+        round(reported_cost, 8)
+        if reported_cost is not None
+        else estimate_cost_usd(cfg.resolved_model, prompt_tokens, completion_tokens)
+    )
 
     audit_log_path: str | None = None
     if cfg.audit_dir is not None:

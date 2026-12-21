@@ -10,6 +10,7 @@ Stages (run in this order):
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import json
@@ -17,6 +18,7 @@ from pathlib import Path
 import random
 import shutil
 import subprocess
+import threading
 import time
 
 from rtp_tool.coverage_mapper import build_coverage_map
@@ -248,6 +250,11 @@ def _rule_result(bundle: dict, all_tests: list[str]) -> PrioritizationResult:
     )
 
 
+def _is_quota_event(reason: str) -> bool:
+    """429 from an HTTP API, or any CLI-level error, is about the account, not the model's answer."""
+    return "429" in reason or reason.startswith("claude_cli_error")
+
+
 def cmd_llm(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     data = _load_cases(args.limit)
@@ -256,29 +263,27 @@ def cmd_llm(args: argparse.Namespace) -> int:
     tag_dir.mkdir(parents=True, exist_ok=True)
     out_path = tag_dir / "orders.json"
     done: dict = json.loads(out_path.read_text(encoding="utf-8")) if out_path.is_file() else {}
+    lock = threading.Lock()
 
-    for case in data["cases"]:
+    def run_case(case: dict) -> None:
         cid = case["case_id"]
-        if cid in done and len(done[cid]) >= args.runs:
-            continue
         bundle = json.loads(_bundle_path(cid).read_text(encoding="utf-8"))
         diff = parse_unified_diff(bundle["raw_diff"])
         rule = _rule_result(bundle, all_tests)
-        runs = done.get(cid, [])
+        runs = list(done.get(cid, []))
         while len(runs) < args.runs:
             cfg = LLMConfig(
                 provider=args.provider, model=args.model, timeout_sec=args.timeout, audit_dir=tag_dir / "llm_audit" / cid
             )
-            rate_limit_retries = 0
+            quota_waits = 0
             while True:
                 res = prioritize_by_llm(diff=diff, rule_result=rule, all_tests=all_tests, config=cfg, repo_path=repo)
-                # A 429 that outlives the built-in retries is a quota event (the Groq free tier allows
-                # 100 requests per model per day), not model behaviour: wait and redo, never record it.
-                if res.fallback_used and "429" in res.fallback_reason:
-                    rate_limit_retries += 1
-                    if rate_limit_retries > args.max_quota_waits:
+                # Quota events are waited out and never stored as a model fallback.
+                if res.fallback_used and _is_quota_event(res.fallback_reason):
+                    quota_waits += 1
+                    if quota_waits > args.max_quota_waits:
                         raise SystemExit(f"quota still exhausted after {args.max_quota_waits} waits; rerun to resume")
-                    print(f"  [{args.tag}] {cid}: quota exhausted, waiting {args.quota_wait_sec:.0f}s", flush=True)
+                    print(f"  [{args.tag}] {cid}: {res.fallback_reason[:60]}, waiting {args.quota_wait_sec:.0f}s", flush=True)
                     time.sleep(args.quota_wait_sec)
                     continue
                 break
@@ -291,11 +296,12 @@ def cmd_llm(args: argparse.Namespace) -> int:
                     "prompt_tokens": res.prompt_tokens,
                     "completion_tokens": res.completion_tokens,
                     "cost_usd": res.estimated_cost_usd,
-                    "rate_limit_retries": rate_limit_retries,
+                    "rate_limit_retries": quota_waits,
                 }
             )
-            done[cid] = runs
-            out_path.write_text(json.dumps(done, ensure_ascii=False), encoding="utf-8")
+            with lock:
+                done[cid] = runs
+                out_path.write_text(json.dumps(done, ensure_ascii=False), encoding="utf-8")
             print(
                 f"  [{args.tag}] {cid} run {len(runs)}/{args.runs}: fallback={res.fallback_used} "
                 f"{res.fallback_reason[:60]} latency={res.latency_sec:.2f}s",
@@ -303,6 +309,11 @@ def cmd_llm(args: argparse.Namespace) -> int:
             )
             if args.delay_sec > 0:
                 time.sleep(args.delay_sec)
+
+    pending = [c for c in data["cases"] if len(done.get(c["case_id"], [])) < args.runs]
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for future in [pool.submit(run_case, case) for case in pending]:
+            future.result()
     return 0
 
 
@@ -397,8 +408,8 @@ def cmd_execute(args: argparse.Namespace) -> int:
         "num_cases": len(results),
         "cases": results,
     }
-    (OUT_DIR / "mutation_summary.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    with (OUT_DIR / "mutation_summary.csv").open("w", newline="", encoding="utf-8") as f:
+    (OUT_DIR / f"{args.out_name}.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    with (OUT_DIR / f"{args.out_name}.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(
             ["case_id", "mutant_id", "operator", "change", "total_failures", "candidate_count", "strategy",
@@ -415,7 +426,7 @@ def cmd_execute(args: argparse.Namespace) -> int:
                      summ["top5_fault_ratio"]["median"], summ["time_to_first_failure_sec"]["median"],
                      sum(1 for m in s_data["meta"] if m.get("fallback_used"))]
                 )
-    print(f"saved {OUT_DIR / 'mutation_summary.json'}", flush=True)
+    print(f"saved {OUT_DIR / (args.out_name + '.json')}", flush=True)
     return 0
 
 
@@ -436,7 +447,7 @@ def main() -> int:
 
     p = sub.add_parser("llm")
     p.add_argument("--tag", required=True, help="Short label for this model, e.g. 120b")
-    p.add_argument("--provider", default="groq", choices=["gemini", "deepseek", "groq", "openai"])
+    p.add_argument("--provider", default="groq", choices=["gemini", "deepseek", "groq", "openai", "claude_cli"])
     p.add_argument("--model", default=None)
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--timeout", type=float, default=45.0)
@@ -444,12 +455,14 @@ def main() -> int:
     p.add_argument("--limit", type=int, default=None, help="Only the first N sampled mutants")
     p.add_argument("--quota-wait-sec", type=float, default=300.0)
     p.add_argument("--max-quota-waits", type=int, default=60)
+    p.add_argument("--workers", type=int, default=1, help="Cases to run in parallel (keep 1 for rate-limited APIs)")
     p.set_defaults(func=cmd_llm)
 
     p = sub.add_parser("execute")
     p.add_argument("--llm-tags", nargs="*", default=[])
     p.add_argument("--limit", type=int, default=None, help="Only the first N sampled mutants")
     p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--out-name", default="mutation_summary", help="Base name of the summary JSON / CSV")
     p.set_defaults(func=cmd_execute)
 
     args = parser.parse_args()

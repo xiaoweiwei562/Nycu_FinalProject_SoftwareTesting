@@ -267,7 +267,7 @@ def main() -> int:
     parser.add_argument("--out-dir", default="benchmarks/results")
     parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "lexical", "llm"])
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai"])
+    parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai", "claude_cli"])
     parser.add_argument("--model", default=None)
     parser.add_argument("--timeout", type=float, default=45.0)
     parser.add_argument("--delay-sec", type=float, default=0.0)

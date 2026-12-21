@@ -65,8 +65,14 @@ def _clear_pycache(repo: Path) -> None:
 
 
 def _require_clean(repo: Path) -> None:
+    """Refuse to touch local changes, and undo what TOMLKit's own tests leave behind.
+
+    On Windows one of them rewrites its test data with other line endings, which
+    changes the coverage of the next run a little (see ``live_demo.py``).
+    """
     if _git(repo, "status", "--porcelain", "--", SOURCE_DIR):
         raise RuntimeError(f"{repo / SOURCE_DIR} has local changes; restore it before running")
+    _git(repo, "checkout", "--quiet", "--", "tests/examples/example.toml")
 
 
 class _Applied:

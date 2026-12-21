@@ -32,6 +32,9 @@ REPO = ROOT / "benchmarks" / "repos" / "tomlkit"
 RESULTS = ROOT / "benchmarks" / "results" / "mutation"
 CASE_ID = "mut_06"
 PYTEST_ARGS = ["--ignore=tests/test_toml_tests.py"]
+# On Windows one of TOMLKit's own tests rewrites this file with other line endings. The next run
+# then covers slightly different lines, which is enough to change the "additional" order.
+TEST_DATA = "tests/examples/example.toml"
 LINE = "=" * 66
 LABEL_WIDTH = 27
 BAR_WIDTH = 20
@@ -92,9 +95,15 @@ def check_target(mutant: Mutant) -> str:
     return read_source(path)
 
 
+def restore_test_data() -> None:
+    """Undo what TOMLKit's own tests leave behind, so every demo starts from the same state."""
+    subprocess.run(["git", "checkout", "--quiet", "--", TEST_DATA], cwd=REPO, check=True, capture_output=True)
+
+
 def run_demo(ask_claude: bool) -> int:
     mutant, stored_ranks = load_case()
     source = check_target(mutant)
+    restore_test_data()
     path = REPO / mutant.rel_file
 
     print(f"\n{LINE}\n rtp-tool 現場示範: 當場改壞一行程式，看哪種排法最快發現\n{LINE}")
@@ -142,6 +151,7 @@ def run_demo(ask_claude: bool) -> int:
             print(f"        {pad(label, LABEL_WIDTH)}跑完", flush=True)
     finally:
         write_source(path, source)
+        restore_test_data()
 
     total = len(all_tests)
     print(f"\n[4/4] 結果: 跑到第幾個測試，才發現程式壞了？ (全部 {total} 個，越前面越好)\n")

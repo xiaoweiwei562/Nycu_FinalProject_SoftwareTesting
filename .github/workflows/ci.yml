@@ -47,3 +47,6 @@ jobs:
 
       - name: Replay stored orders and compare with the report
         run: python benchmarks/replay_check.py
+
+      - name: Run the live demo
+        run: python benchmarks/live_demo.py || true

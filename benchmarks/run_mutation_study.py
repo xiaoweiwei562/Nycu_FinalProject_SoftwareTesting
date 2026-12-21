@@ -98,6 +98,15 @@ def _mutant_from(case: dict) -> Mutant:
     )
 
 
+def _describe_change(repo: Path, mutant: Mutant) -> dict:
+    source = _read(repo / mutant.rel_file)
+    return {
+        **mutant.to_dict(),
+        "line": source.split("\n")[mutant.lineno - 1].strip(),
+        "mutated_line": apply_mutant(source, mutant).split("\n")[mutant.lineno - 1].strip(),
+    }
+
+
 def cmd_discover(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     _require_clean(repo)
@@ -130,6 +139,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
 
     counts = {"survived": 0, "crash_or_timeout": 0, "too_broad": 0, "accepted": 0}
     cases: list[dict] = []
+    uncaught: list[dict] = []
     evaluated = 0
     for mutant in queue:
         if len(cases) >= args.target or evaluated >= args.max_eval:
@@ -146,6 +156,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
             counts["crash_or_timeout"] += 1
         elif not failed:
             counts["survived"] += 1
+            uncaught.append(_describe_change(repo, mutant))
         elif len(failed) > MAX_FAIL_FRACTION * total:
             counts["too_broad"] += 1
         else:
@@ -177,6 +188,8 @@ def cmd_discover(args: argparse.Namespace) -> int:
         "cases": cases,
     }
     CASES_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    # Changes that no TOMLKit test notices: not usable as cases, but they show gaps in its suite.
+    (OUT_DIR / "uncaught_mutants.json").write_text(json.dumps(uncaught, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"evaluated {evaluated}: {counts}; saved {CASES_PATH}", flush=True)
     return 0
 

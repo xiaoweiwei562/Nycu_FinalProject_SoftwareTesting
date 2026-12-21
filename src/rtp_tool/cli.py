@@ -14,6 +14,7 @@ import time
 from .additional_prioritizer import prioritize_by_additional
 from .coverage_mapper import CoverageMap, build_coverage_map, current_commit
 from .diff_parser import get_git_diff, parse_unified_diff
+from .function_fallback import read_base_file, widen_to_functions
 from .hybrid_prioritizer import prioritize_by_rrf
 from .lexical_prioritizer import prioritize_by_lexical
 from .llm_prioritizer import LLMConfig, prioritize_by_llm
@@ -110,6 +111,8 @@ def _prioritize_once(
 
     pytest_args = _split_pytest_args(args.pytest_args)
     cov_map = _load_coverage(args, repo)
+    if cov_map is not None:
+        diff = widen_to_functions(diff, cov_map, lambda path: read_base_file(repo, args.base_ref or "HEAD", path))
     all_tests = collect_tests(repo, pytest_args=pytest_args)
 
     if args.strategy == "original":

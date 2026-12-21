@@ -25,6 +25,8 @@ class DiffResult:
     changed_non_code_files: list[str] = field(default_factory=list)
     diff_category: DiffCategory = "no_change"
     raw_diff: str = ""
+    # Set by function_fallback: the lines above are whole functions, not only the edited lines.
+    widened_to_functions: bool = False
 
     @property
     def total_changed_code_lines(self) -> int:

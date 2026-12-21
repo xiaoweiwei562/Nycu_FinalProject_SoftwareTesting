@@ -86,7 +86,8 @@ def prioritize_by_rule(
     candidates = sorted(scores.keys(), key=lambda t: (-scores[t], original_index[t]))
     candidate_set = set(candidates)
     remainder = [t for t in all_tests if t not in candidate_set]
-    reasons = {t: f"covers {scores[t]} changed line(s)" for t in candidates}
+    what = "line(s) of the changed function" if diff.widened_to_functions else "changed line(s)"
+    reasons = {t: f"covers {scores[t]} {what}" for t in candidates}
 
     return PrioritizationResult(
         strategy="rule",

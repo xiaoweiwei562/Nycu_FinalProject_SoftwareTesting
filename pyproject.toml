@@ -16,6 +16,9 @@ dependencies = [
     "hypothesis>=6.100",
 ]
 
+[project.optional-dependencies]
+analysis = ["scipy>=1.11"]
+
 [project.scripts]
 rtp-tool = "rtp_tool.cli:main"
 

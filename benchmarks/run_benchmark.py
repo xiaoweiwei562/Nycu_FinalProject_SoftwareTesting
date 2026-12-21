@@ -11,6 +11,7 @@ import time
 
 from rtp_tool.coverage_mapper import build_coverage_map
 from rtp_tool.diff_parser import get_git_diff, parse_unified_diff
+from rtp_tool.lexical_prioritizer import prioritize_by_lexical
 from rtp_tool.llm_prioritizer import LLMConfig, prioritize_by_llm
 from rtp_tool.metrics import aggregate_runs, compute_metrics
 from rtp_tool.pytest_runner import collect_tests, run_ordered_tests
@@ -110,6 +111,17 @@ def run_benchmark(
                         meta = {
                             "fallback_used": r_res.fallback_used,
                             "fallback_reason": r_res.fallback_reason,
+                            "cost_usd": 0.0,
+                            "llm_latency_sec": 0.0,
+                        }
+                    elif strat == "lexical":
+                        x_res = prioritize_by_lexical(diff, rule_res, all_tests)
+                        order = x_res.ordered_tests
+                        candidates = x_res.candidates
+                        overhead = diff_sec + rule_res.latency_sec + x_res.latency_sec
+                        meta = {
+                            "fallback_used": x_res.fallback_used,
+                            "fallback_reason": x_res.fallback_reason,
                             "cost_usd": 0.0,
                             "llm_latency_sec": 0.0,
                         }
@@ -253,7 +265,7 @@ def main() -> int:
     parser.add_argument("--repo", default="benchmarks/repos/tomlkit")
     parser.add_argument("--cases", default="benchmarks/tomlkit_cases.json")
     parser.add_argument("--out-dir", default="benchmarks/results")
-    parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "llm"])
+    parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "lexical", "llm"])
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai"])
     parser.add_argument("--model", default=None)

@@ -219,6 +219,12 @@ def _extract_test_snippet(repo_path: Path | None, nodeid: str, max_chars: int) -
     return snippet
 
 
+def _code_files_first(diff_text: str) -> str:
+    """Move Python files to the front, so a long changelog cannot push the code change out of the prompt."""
+    sections = re.split(r"(?m)^(?=diff --git )", diff_text)
+    return "".join(sorted(sections, key=lambda part: not re.match(r"diff --git .*\.py\"?$", part, re.MULTILINE)))
+
+
 def build_prompt(
     diff: DiffResult,
     candidates: list[str],
@@ -235,7 +241,7 @@ def build_prompt(
 
     diff_text = diff.raw_diff.strip()
     if len(diff_text) > cfg.max_diff_chars:
-        diff_text = diff_text[: cfg.max_diff_chars] + "\n... [diff truncated]"
+        diff_text = _code_files_first(diff_text)[: cfg.max_diff_chars] + "\n... [diff truncated]"
 
     include_snippets = cfg.include_test_source and len(prompt_candidates) <= cfg.max_candidates_with_source
     top_k = min(len(prompt_candidates), cfg.top_k_output)

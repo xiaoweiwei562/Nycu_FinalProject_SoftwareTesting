@@ -21,6 +21,43 @@ def test_prop_diff_parser_never_crashes_on_arbitrary_text(text: str):
         assert all(isinstance(ln, int) and ln >= 1 for ln in lines)
 
 
+_PATHS = st.from_regex(r"\.?[a-z]{1,6}(/[a-z]{1,6}){0,2}", fullmatch=True)
+_HUNKS = st.tuples(st.integers(0, 500), st.integers(0, 4), st.integers(0, 4))
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    files=st.dictionaries(
+        st.tuples(_PATHS, st.sampled_from([".py", ".md"])), st.lists(_HUNKS, min_size=1, max_size=4), max_size=4
+    )
+)
+def test_prop_well_formed_diff_maps_exactly_to_the_base_lines(files):
+    # Arbitrary text (above) almost never contains a diff header, so this one builds real ones.
+    text: list[str] = []
+    expected: dict[str, set[int]] = {}
+    other_files: list[str] = []
+    for (stem, suffix), hunks in files.items():
+        path = stem + suffix
+        text.append(f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}")
+        lines: set[int] = set()
+        for start, removed, added in hunks:
+            start = max(start, 1) if removed else start
+            text.append(f"@@ -{start},{removed} +{start},{added} @@")
+            text += ["-x"] * removed + ["+y"] * added
+            if removed:
+                lines |= set(range(start, start + removed))
+            elif added:
+                lines.add(max(1, start))
+        if suffix == ".md":
+            other_files.append(path)
+        elif lines:
+            expected[path] = lines
+    res = parse_unified_diff("\n".join(text))
+    assert res.changed_code_lines == expected
+    assert res.changed_non_code_files == other_files
+    assert res.diff_category == ("code_change" if expected else "non_code_only" if other_files else "no_change")
+
+
 @settings(max_examples=80)
 @given(
     n_tests=st.integers(min_value=1, max_value=20),

@@ -130,6 +130,12 @@ def test_empty_or_broken_coverage_build_is_an_error(tmp_path: Path):
         build_coverage_map(repo, source_dir="pkg")
 
 
+def test_relative_files_setting_of_the_target_is_understood(tmp_path: Path):
+    repo = _write(tmp_path, {**SHARED, ".coveragerc": "[run]\nrelative_files = True\n"})
+    cov = build_coverage_map(repo, source_dir="pkg")
+    assert cov.test_to_lines["test_a.py::test_1"] == {"pkg/m.py": [2]}
+
+
 def test_outdated_coverage_map_gives_a_warning(tmp_path: Path, capsys):
     repo = _write(tmp_path / "repo", SHARED)
     _commit_all(repo)

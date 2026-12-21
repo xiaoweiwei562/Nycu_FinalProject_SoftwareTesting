@@ -88,6 +88,12 @@ def test_cli_full_workflow(tmp_path: Path, capsys):
     assert lex_data["strategy"] == "lexical"
     assert lex_data["candidates"] == ["tests/test_logic.py::test_dec"]
 
+    # prioritize subcommand (additional-coverage baseline, no LLM call), printed instead of written
+    capsys.readouterr()
+    assert main(["prioritize", "--repo", str(repo), "--strategy", "additional", "--coverage-map", str(cov_file)]) == 0
+    add_data = json.loads(capsys.readouterr().out)
+    assert (add_data["strategy"], add_data["candidates"]) == ("additional", ["tests/test_logic.py::test_dec"])
+
     # prioritize subcommand (rrf) with the LLM call replaced by a stub, so CI needs no API key
     def _stub_llm(diff, rule_result, all_tests, config=None, repo_path=None):
         return PrioritizationResult(

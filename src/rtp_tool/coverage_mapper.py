@@ -99,9 +99,10 @@ def current_commit(repo_path: Path, ref: str = "HEAD") -> str:
     return proc.stdout.strip() if proc.returncode == 0 else ""
 
 
-def _normalize_rel_path(abs_file: str, repo_root: Path) -> str | None:
+def _normalize_rel_path(measured_file: str, repo_root: Path) -> str | None:
     try:
-        rel = Path(abs_file).resolve().relative_to(repo_root.resolve())
+        # With "relative_files" in the target's coverage settings the path is relative to the repo.
+        rel = (repo_root / measured_file).resolve().relative_to(repo_root.resolve())
     except ValueError:
         return None
     return rel.as_posix()

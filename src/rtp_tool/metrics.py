@@ -17,7 +17,7 @@ class RunMetrics:
     candidate_count: int
     first_fail_rank: int | None
     time_to_first_failure_sec: float | None
-    top5_fault_ratio: float
+    top5_fault_ratio: float | None
     apfd: float | None
     missed_failures_in_candidates: int
     total_wall_sec: float
@@ -68,6 +68,10 @@ def compute_apfd(fail_ranks: list[int], total_tests: int) -> float | None:
 
     Formula: 1 - (sum(TF_i) / (n * m)) + 1 / (2 * n)
     where n = total_tests, m = len(fail_ranks), TF_i = 1-based rank of failing test i.
+
+    Every failing test counts as one fault, because which failures share a cause
+    is not known in general. When a change is known to hold a single fault, pass
+    only the first rank to get the textbook value.
     """
     n = total_tests
     m = len(fail_ranks)
@@ -79,7 +83,7 @@ def compute_apfd(fail_ranks: list[int], total_tests: int) -> float | None:
 
 def compute_metrics(execution: ExecutionResult, candidates: list[str]) -> RunMetrics:
     """Compute all evaluation metrics from an ExecutionResult."""
-    total_tests = len(execution.records)
+    total_tests = execution.planned_tests if execution.stopped_early else len(execution.records)
     failed = execution.failed_records
     total_failures = len(failed)
     fail_ranks = [r.rank for r in failed]
@@ -89,6 +93,9 @@ def compute_metrics(execution: ExecutionResult, candidates: list[str]) -> RunMet
     top5_hits = sum(1 for r in fail_ranks if r <= 5)
     top5_ratio = round(top5_hits / total_failures, 6) if total_failures > 0 else 0.0
     apfd = compute_apfd(fail_ranks, total_tests)
+    if execution.stopped_early:
+        # The failures after the first one were never run, so these two are unknown.
+        top5_ratio = apfd = None
 
     candidate_set = set(candidates)
     missed = sum(1 for r in failed if r.nodeid not in candidate_set) if candidates else total_failures

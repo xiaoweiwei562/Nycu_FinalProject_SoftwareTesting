@@ -70,6 +70,7 @@ def prioritize_by_rule(
             if not executed:
                 continue
             overlap += len(changed_lines.intersection(executed))
+        overlap += sum(len(cov_files.get(rel_file, ())) for rel_file in diff.renamed_code_files)
         if overlap > 0:
             scores[nodeid] = overlap
 

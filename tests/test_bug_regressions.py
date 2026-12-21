@@ -175,7 +175,7 @@ def test_test_source_is_attached_when_nodeid_has_a_path_prefix(tmp_path: Path):
 def test_missing_coverage_file_is_reported_instead_of_ignored(tmp_path: Path, capsys):
     repo = tmp_path / "repo"
     _init_repo(repo, {"test_m.py": "def test_ok():\n    assert True\n"})
-    assert main(["prioritize", "--repo", str(repo), "--coverage-map", str(tmp_path / "typo.json")]) == 1
+    assert main(["prioritize", "--repo", str(repo), "--coverage-map", str(tmp_path / "typo.json")]) == 2
     assert "typo.json" in capsys.readouterr().err
 
 

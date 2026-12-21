@@ -20,6 +20,8 @@ class DiffResult:
     """Structured representation of a unified git diff."""
 
     changed_code_lines: dict[str, set[int]] = field(default_factory=dict)
+    # Renamed without an edit: no line is marked, so every test that runs the old file is affected.
+    renamed_code_files: set[str] = field(default_factory=set)
     changed_non_code_files: list[str] = field(default_factory=list)
     diff_category: DiffCategory = "no_change"
     raw_diff: str = ""
@@ -30,7 +32,7 @@ class DiffResult:
 
     @property
     def changed_code_files(self) -> list[str]:
-        return sorted(self.changed_code_lines.keys())
+        return sorted(self.changed_code_lines.keys() | self.renamed_code_files)
 
 
 def _normalize_path(path: str) -> str:
@@ -53,6 +55,7 @@ def parse_unified_diff(diff_text: str) -> DiffResult:
         return DiffResult(diff_category="no_change", raw_diff=diff_text or "")
 
     changed_code_lines: dict[str, set[int]] = {}
+    renamed: set[str] = set()
     non_code_files: list[str] = []
     seen_non_code: set[str] = set()
     current_file: str | None = None
@@ -77,6 +80,9 @@ def parse_unified_diff(diff_text: str) -> DiffResult:
 
         if current_file is None or not current_is_code:
             continue
+        if line.startswith("rename from "):
+            renamed.add(current_file)
+            continue
 
         hunk_match = _HUNK_RE.match(line)
         if hunk_match:
@@ -95,8 +101,9 @@ def parse_unified_diff(diff_text: str) -> DiffResult:
 
     # Remove empty entries if a .py file header appeared with no hunks (e.g. chmod).
     changed_code_lines = {k: v for k, v in changed_code_lines.items() if v}
+    renamed -= changed_code_lines.keys()
 
-    if changed_code_lines:
+    if changed_code_lines or renamed:
         category: DiffCategory = "code_change"
     elif non_code_files:
         category = "non_code_only"
@@ -105,6 +112,7 @@ def parse_unified_diff(diff_text: str) -> DiffResult:
 
     return DiffResult(
         changed_code_lines=changed_code_lines,
+        renamed_code_files=renamed,
         changed_non_code_files=non_code_files,
         diff_category=category,
         raw_diff=diff_text,

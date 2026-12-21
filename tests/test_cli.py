@@ -146,7 +146,7 @@ def test_cli_full_workflow(tmp_path: Path, capsys):
             str(run_out),
         ]
     )
-    assert rc == 0
+    assert rc == 1  # like pytest: a failing test makes the command fail
     run_data = json.loads(run_out.read_text(encoding="utf-8"))
     assert run_data["metrics"]["first_fail_rank"] == 2
 

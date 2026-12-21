@@ -11,7 +11,7 @@ import shlex
 import sys
 import time
 
-from .coverage_mapper import CoverageMap, build_coverage_map
+from .coverage_mapper import CoverageMap, build_coverage_map, current_commit
 from .diff_parser import get_git_diff, parse_unified_diff
 from .hybrid_prioritizer import prioritize_by_rrf
 from .lexical_prioritizer import prioritize_by_lexical
@@ -21,6 +21,22 @@ from .pytest_runner import collect_tests, run_ordered_tests
 from .rule_prioritizer import PrioritizationResult, prioritize_by_rule
 
 
+def _emit(payload: dict, output: str | None) -> None:
+    """Write the result as JSON to a file, or print it."""
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    if output:
+        out = Path(output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        return
+    try:
+        text.encode(sys.stdout.encoding or "utf-8")
+    except UnicodeEncodeError:
+        # A redirected Windows console uses its code page; plain ASCII JSON holds the same data.
+        text = json.dumps(payload, indent=2)
+    print(text)
+
+
 def _split_pytest_args(text: str) -> list[str] | None:
     """Split ``--pytest-args`` like a shell would, keeping backslashes of Windows paths."""
     if not text:
@@ -28,13 +44,32 @@ def _split_pytest_args(text: str) -> list[str] | None:
     return shlex.split(text.replace("\\", "\\\\") if os.name == "nt" else text)
 
 
-def _load_coverage(args: argparse.Namespace) -> CoverageMap | None:
+def _join_pytest_args(argv: list[str]) -> list[str]:
+    """argparse rejects a separate value that starts with "-", so glue it to ``--pytest-args``."""
+    joined: list[str] = []
+    for arg in argv:
+        if joined and joined[-1] == "--pytest-args":
+            joined[-1] = f"--pytest-args={arg}"
+        else:
+            joined.append(arg)
+    return joined
+
+
+def _load_coverage(args: argparse.Namespace, repo: Path) -> CoverageMap | None:
     if not args.coverage_map:
         return None
     cov_path = Path(args.coverage_map)
     if not cov_path.is_file():
         raise FileNotFoundError(f"coverage map not found: {cov_path} (create it with 'rtp-tool build-coverage')")
-    return CoverageMap.load(cov_path)
+    cov_map = CoverageMap.load(cov_path)
+    base_ref = args.base_ref or "HEAD"
+    if cov_map.base_commit and cov_map.base_commit != current_commit(repo, base_ref):
+        print(
+            f"WARNING: the coverage map was built at {cov_map.base_commit[:7]}, but the change is compared with "
+            f"{base_ref}; line numbers may not match, rebuild it with 'rtp-tool build-coverage'",
+            file=sys.stderr,
+        )
+    return cov_map
 
 
 def _cmd_build_coverage(args: argparse.Namespace) -> int:
@@ -73,7 +108,7 @@ def _prioritize_once(
     diff_sec = time.perf_counter() - t0
 
     pytest_args = _split_pytest_args(args.pytest_args)
-    cov_map = _load_coverage(args)
+    cov_map = _load_coverage(args, repo)
     all_tests = collect_tests(repo, pytest_args=pytest_args)
 
     if args.strategy == "original":
@@ -125,13 +160,7 @@ def _cmd_prioritize(args: argparse.Namespace) -> int:
     result, overhead = _prioritize_once(args, repo)
     payload = asdict(result)
     payload["total_overhead_sec"] = round(overhead, 6)
-    text = json.dumps(payload, indent=2, ensure_ascii=False)
-    if args.output:
-        out = Path(args.output)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    _emit(payload, args.output)
     return 0
 
 
@@ -163,14 +192,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
             for r in exec_res.failed_records
         ],
     }
-    text = json.dumps(payload, indent=2, ensure_ascii=False)
-    if args.output:
-        out = Path(args.output)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
-    return 0
+    _emit(payload, args.output)
+    return 1 if exec_res.failed_records else 0
 
 
 def _cmd_benchmark(args: argparse.Namespace) -> int:
@@ -196,13 +219,7 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
         "fallback_used": fallback_runs > 0,
         "fallback_runs": fallback_runs,
     }
-    text = json.dumps(payload, indent=2, ensure_ascii=False)
-    if args.output:
-        out = Path(args.output)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text, encoding="utf-8")
-    else:
-        print(text)
+    _emit(payload, args.output)
     return 0
 
 
@@ -244,7 +261,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_prioritize_args(p_pri)
     p_pri.set_defaults(func=_cmd_prioritize)
 
-    p_run = sub.add_parser("run", help="Prioritize and execute pytest suite")
+    p_run = sub.add_parser("run", help="Prioritize and execute pytest suite (exit code 1 if a test fails, like pytest)")
     _add_common_prioritize_args(p_run)
     p_run.add_argument("--stop-on-first-fail", action="store_true")
     p_run.set_defaults(func=_cmd_run)
@@ -258,13 +275,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
+    args = build_parser().parse_args(_join_pytest_args(sys.argv[1:] if argv is None else argv))
     try:
         return args.func(args)
-    except Exception as exc:  # pragma: no cover - top-level CLI guard
+    except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        return 1
+        return 2
 
 
 if __name__ == "__main__":  # pragma: no cover

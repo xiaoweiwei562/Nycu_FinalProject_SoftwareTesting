@@ -4,23 +4,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
-import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import time
 
 from coverage import CoverageData
 
+from .pytest_runner import PytestError, pytest_problem, run_pytest
+
 
 _PLUGIN_CODE = '''
 """Temporary pytest plugin that switches coverage.py context per test nodeid."""
+import json
 import os
 import coverage
 import pytest
 
 _cov = None
+_started = []
 
 def pytest_sessionstart(session):
     global _cov
@@ -36,6 +38,7 @@ def pytest_sessionstart(session):
 def pytest_runtest_setup(item):
     # Start before the fixtures run, so code they execute is credited to the test that needs them.
     if _cov is not None:
+        _started.append(item.nodeid)
         _cov.switch_context(item.nodeid)
 
 def pytest_runtest_teardown(item, nextitem):
@@ -46,6 +49,8 @@ def pytest_sessionfinish(session, exitstatus):
     if _cov is not None:
         _cov.stop()
         _cov.save()
+    with open(os.environ["RTP_COV_TESTS_FILE"], "w", encoding="utf-8") as f:
+        json.dump(_started, f)
 '''
 
 
@@ -58,6 +63,7 @@ class CoverageMap:
     total_tests: int = 0
     mapped_tests: int = 0
     source_dir: str = ""
+    base_commit: str = ""
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,6 +72,7 @@ class CoverageMap:
             "total_tests": self.total_tests,
             "mapped_tests": self.mapped_tests,
             "source_dir": self.source_dir,
+            "base_commit": self.base_commit,
             "test_to_lines": self.test_to_lines,
         }
         path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
@@ -79,7 +86,17 @@ class CoverageMap:
             total_tests=int(data.get("total_tests", 0)),
             mapped_tests=int(data.get("mapped_tests", 0)),
             source_dir=str(data.get("source_dir", "")),
+            base_commit=str(data.get("base_commit", "")),
         )
+
+
+def current_commit(repo_path: Path, ref: str = "HEAD") -> str:
+    """Commit id of ``ref``, or an empty string outside a git repo."""
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+        cwd=str(repo_path), capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
 
 
 def _normalize_rel_path(abs_file: str, repo_root: Path) -> str | None:
@@ -97,77 +114,64 @@ def build_coverage_map(
     pytest_args: list[str] | None = None,
     timeout_sec: int = 300,
 ) -> CoverageMap:
-    """Execute pytest once under coverage.py and collect per-test executed lines."""
+    """Execute pytest once under coverage.py and collect per-test executed lines.
+
+    Raises ``PytestError`` when the suite cannot be collected or when no test
+    executed any measured line, because an empty map would silently turn every
+    later run into the original order.
+    """
     repo_path = repo_path.resolve()
-    args = list(pytest_args) if pytest_args else []
 
     with tempfile.TemporaryDirectory(prefix="rtp_cov_") as tmpdir:
-        tmp = Path(tmpdir)
-        plugin_path = tmp / "rtp_cov_plugin.py"
-        plugin_path.write_text(_PLUGIN_CODE, encoding="utf-8")
-        data_file = tmp / ".coverage"
-
-        env = os.environ.copy()
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["RTP_COV_DATA_FILE"] = str(data_file)
-        if source_dir:
-            src_abs = str((repo_path / source_dir).resolve())
-            env["RTP_COV_SOURCES"] = src_abs
-        existing_py = env.get("PYTHONPATH", "")
-        env["PYTHONPATH"] = (
-            f"{tmp}{os.pathsep}{repo_path}{os.pathsep}{existing_py}"
-            if existing_py
-            else f"{tmp}{os.pathsep}{repo_path}"
-        )
-
-        cmd = [sys.executable, "-m", "pytest", "-q", "-p", "rtp_cov_plugin", *args]
+        data_file = Path(tmpdir) / ".coverage"
+        tests_file = Path(tmpdir) / "tests.json"
         t0 = time.perf_counter()
-        proc = subprocess.run(
-            cmd,
-            cwd=str(repo_path),
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_sec,
+        proc = run_pytest(
+            repo_path,
+            _PLUGIN_CODE,
+            {
+                "RTP_COV_DATA_FILE": str(data_file),
+                "RTP_COV_TESTS_FILE": str(tests_file),
+                "RTP_COV_SOURCES": str((repo_path / source_dir).resolve()) if source_dir else "",
+                # The default core on Python 3.14 records each line only for the first test that runs it.
+                "COVERAGE_CORE": "ctrace",
+            },
+            ["-q", *(pytest_args or [])],
+            timeout_sec,
         )
         elapsed = time.perf_counter() - t0
 
-        if not data_file.exists():
-            raise RuntimeError(
-                f"Coverage data file was not produced (pytest exit={proc.returncode}).\n"
-                f"STDOUT:\n{proc.stdout[-1000:]}\nSTDERR:\n{proc.stderr[-1000:]}"
-            )
+        if proc.returncode not in (0, 1) or not data_file.exists():  # 1 means "some tests failed"
+            raise pytest_problem(proc, "run the suite under coverage")
 
         cov_data = CoverageData(basename=str(data_file))
         cov_data.read()
 
         test_to_lines_sets: dict[str, dict[str, set[int]]] = {}
-        all_contexts: set[str] = set()
         for measured_file in cov_data.measured_files():
             rel_path = _normalize_rel_path(measured_file, repo_path)
             if rel_path is None:
                 continue
-            contexts_by_line = cov_data.contexts_by_lineno(measured_file)
-            for lineno, ctx_list in contexts_by_line.items():
+            for lineno, ctx_list in cov_data.contexts_by_lineno(measured_file).items():
                 for ctx in ctx_list:
-                    if not ctx:
-                        continue
-                    all_contexts.add(ctx)
-                    test_to_lines_sets.setdefault(ctx, {}).setdefault(rel_path, set()).add(lineno)
+                    if ctx:
+                        test_to_lines_sets.setdefault(ctx, {}).setdefault(rel_path, set()).add(lineno)
 
-        test_to_lines: dict[str, dict[str, list[int]]] = {
-            nodeid: {fp: sorted(lines) for fp, lines in sorted(files.items())}
-            for nodeid, files in sorted(test_to_lines_sets.items())
-        }
+        if not test_to_lines_sets:
+            raise PytestError(
+                f"no test executed any measured line below {source_dir or repo_path}; check --source-dir and --pytest-args"
+            )
 
         cov_map = CoverageMap(
-            test_to_lines=test_to_lines,
+            test_to_lines={
+                nodeid: {fp: sorted(lines) for fp, lines in sorted(files.items())}
+                for nodeid, files in sorted(test_to_lines_sets.items())
+            },
             build_time_sec=round(elapsed, 4),
-            total_tests=len(all_contexts),
-            mapped_tests=len(test_to_lines),
+            total_tests=len(json.loads(tests_file.read_text(encoding="utf-8"))),
+            mapped_tests=len(test_to_lines_sets),
             source_dir=source_dir or "",
+            base_commit=current_commit(repo_path),
         )
 
     if output_path is not None:

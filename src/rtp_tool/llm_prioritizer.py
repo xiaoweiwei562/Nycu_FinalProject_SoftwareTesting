@@ -30,6 +30,7 @@ _DEFAULT_MODELS = {
     "mock": "mock-model",
 }
 
+_KEY_VARIABLES = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "DEEPSEEK_API_KEY", "GROQ_API_KEY", "OPENAI_API_KEY")
 _CLAUDE_CLI_SYSTEM_PROMPT = "You are a JSON API. Reply with one JSON object and nothing else."
 
 # Approximate per-1M token pricing (USD) used for budget tracking.
@@ -538,9 +539,18 @@ def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
     )
 
 
-def _mask_keys(text: str) -> str:
-    """Hide API keys that appear as URL parameters in an error message."""
+def _mask_keys(text: str, config: LLMConfig) -> str:
+    """Hide API keys in an error message, both the ones in use and any URL parameter named like one."""
+    for key in (config.api_key, *(os.environ.get(name) for name in _KEY_VARIABLES)):
+        if key:
+            text = text.replace(key, "***")
     return _URL_KEY_RE.sub(r"\1***", text)
+
+
+def _server_message(exc: requests.RequestException) -> str:
+    """The start of the server's own explanation, for example why a request got HTTP 400."""
+    text = " ".join(exc.response.text.split()) if exc.response is not None else ""
+    return f" | server said: {text[:200]}" if text else ""
 
 
 def _save_audit_log(audit_dir: Path, record: dict) -> str:
@@ -633,13 +643,13 @@ def prioritize_by_llm(
         reasons = llm_reasons
     except requests.Timeout as exc:
         fallback_used = True
-        fallback_reason = _mask_keys(f"timeout: {exc}")
+        fallback_reason = _mask_keys(f"timeout: {exc}", cfg)
     except requests.RequestException as exc:
         fallback_used = True
-        fallback_reason = _mask_keys(f"http_error: {exc}")
+        fallback_reason = _mask_keys(f"http_error: {exc}{_server_message(exc)}", cfg)
     except (ValueError, RuntimeError, TimeoutError) as exc:
         fallback_used = True
-        fallback_reason = _mask_keys(str(exc))
+        fallback_reason = _mask_keys(str(exc), cfg)
 
     latency_sec = round(time.perf_counter() - t0, 6)
     cost_usd = (

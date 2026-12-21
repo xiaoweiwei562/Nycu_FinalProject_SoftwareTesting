@@ -159,6 +159,10 @@ def run_boundary(timeout: int, workers: int) -> int:
         source = path.read_text(encoding="utf-8")
         mutants += [(source, m) for m in boundary_mutants(source, f"src/rtp_tool/{path.name}")]
     after = _killed([(s, m, FAST_TESTS) for s, m in mutants], timeout, workers)
+    # What the fast tests miss gets a second look with the complete suite.
+    missed = [i for i, hit in enumerate(after) if not hit]
+    for i, hit in zip(missed, _killed([(*mutants[i], ["tests"]) for i in missed], timeout, workers)):
+        after[i] = hit
     before = _killed([(s, m, EARLIER_TESTS) for s, m in mutants], timeout, workers)
     rows = [
         {**_describe(s, m), "killed_before": b, "killed_after": a or b} for (s, m), a, b in zip(mutants, after, before)

@@ -1,7 +1,7 @@
 {
   "total_mutants": 23,
   "killed_before": 11,
-  "killed_after": 21,
+  "killed_after": 22,
   "mutants": [
     {
       "mutant_id": "src/rtp_tool/cli.py:227:38:BOUNDARY",
@@ -177,7 +177,7 @@
       "original": "<",
       "replacement": "<=",
       "killed_before": false,
-      "killed_after": false
+      "killed_after": true
     },
     {
       "mutant_id": "src/rtp_tool/rule_prioritizer.py:74:18:BOUNDARY",

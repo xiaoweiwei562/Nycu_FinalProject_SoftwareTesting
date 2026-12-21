@@ -4,6 +4,7 @@ fig6  Study 1: position of the first failing test per case, as a coloured table
 fig7  Study 2: where the first failing test lands
 fig8  time until the first failure shows up
 fig9  opening example: 822 tests in the default order
+fig10 the live demo case (mut_06): expected result of benchmarks/live_demo.py
 """
 
 from __future__ import annotations
@@ -187,6 +188,28 @@ def fig9_default_order(mutation: dict) -> None:
     _save(fig, "fig9_default_order.png")
 
 
+def fig10_demo_result(mutation: dict) -> None:
+    case = next(c for c in mutation["cases"] if c["case_id"] == "mut_06")
+    total = case["total_tests"]
+    keys = ["original", "rule", "additional", "lexical", "llm_claude"]
+    label_w, rank_w, bar_w, head_h, row_h = 216, 92, 554, 34, 32
+    width, height = label_w + rank_w + bar_w, head_h + row_h * len(keys) + 4
+    fig, ax = _canvas(WIDTH_IN * height / width)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.text(8, head_h / 2, f"預期結果：跑到第幾個測試才發現程式壞了 (全部 {total} 個)", va="center", fontsize=14, color=SOFT)
+    for y_idx, key in enumerate(keys):
+        rank = case["strategies"][key]["summary"]["first_fail_rank"]["median"]
+        middle = head_h + row_h * (y_idx + 0.5)
+        late = rank > 5
+        ax.text(8, middle, NAMES[key], va="center", fontsize=14, color=INK, fontweight="bold")
+        ax.text(label_w + rank_w - 12, middle, f"第 {rank:.0f} 個", ha="right", va="center", fontsize=16,
+                color="#B91C1C" if late else "#15803D", fontweight="bold")
+        ax.add_patch(Rectangle((label_w + rank_w, middle - 9), max(bar_w * rank / total, 5), 18,
+                               color="#F3B4AB" if late else "#15803D", lw=0))
+    _save(fig, "fig10_demo_result.png")
+
+
 def main() -> int:
     validity = json.loads((RES / "validity_summary.json").read_text(encoding="utf-8"))
     mutation = json.loads((RES / "mutation" / "mutation_summary.json").read_text(encoding="utf-8"))
@@ -195,7 +218,8 @@ def main() -> int:
     fig7_study2_positions(mutation, validity)
     fig8_wait_time(main_cases)
     fig9_default_order(mutation)
-    print(f"Saved fig6 to fig9 to {FIG}")
+    fig10_demo_result(mutation)
+    print(f"Saved fig6 to fig10 to {FIG}")
     return 0
 
 

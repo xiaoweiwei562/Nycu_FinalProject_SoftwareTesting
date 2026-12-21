@@ -45,6 +45,7 @@ _PRICING_PER_1M: dict[str, tuple[float, float]] = {
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
 _IDENT_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]{2,}")
+_URL_KEY_RE = re.compile(r"([?&](?:key|api_key|token)=)[^&\s]+", re.IGNORECASE)
 _STOP_WORDS = {
     "def", "return", "self", "none", "true", "false", "class", "import", "from",
     "for", "while", "with", "not", "and", "else", "elif", "try", "except", "raise",
@@ -132,6 +133,8 @@ class LLMConfig:
     max_diff_chars: int = 3000
     max_test_snippet_chars: int = 250
     max_candidates_in_prompt: int = 120
+    include_test_source: bool = True
+    max_candidates_with_source: int = 15
     top_k_output: int = 15
     use_index_ids: bool = True
     json_mode: bool = True
@@ -158,6 +161,20 @@ def estimate_cost_usd(model: str, prompt_tokens: int, completion_tokens: int) ->
     return round((prompt_tokens * in_rate + completion_tokens * out_rate) / 1_000_000.0, 8)
 
 
+def _locate_test_file(repo_path: Path, rel_file: str) -> Path | None:
+    """Find a test file whose nodeid may start with folders above ``repo_path``.
+
+    pytest writes nodeids relative to its own root folder. When that root is a
+    parent of the target repo, the extra leading folders have to be dropped.
+    """
+    parts = Path(rel_file).parts
+    for skip in range(len(parts)):
+        candidate = repo_path.joinpath(*parts[skip:])
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _extract_test_snippet(repo_path: Path | None, nodeid: str, max_chars: int) -> str:
     """Best-effort extraction of the test function source code without running tests."""
     if repo_path is None or "::" not in nodeid:
@@ -167,8 +184,8 @@ def _extract_test_snippet(repo_path: Path | None, nodeid: str, max_chars: int) -
     func_part = parts[-1].split("[", 1)[0]
     class_part = parts[-2] if len(parts) >= 3 else None
 
-    file_path = repo_path / rel_file
-    if not file_path.is_file():
+    file_path = _locate_test_file(repo_path, rel_file)
+    if file_path is None:
         return ""
     try:
         source = file_path.read_text(encoding="utf-8", errors="replace")
@@ -219,7 +236,7 @@ def build_prompt(
     if len(diff_text) > cfg.max_diff_chars:
         diff_text = diff_text[: cfg.max_diff_chars] + "\n... [diff truncated]"
 
-    include_snippets = len(prompt_candidates) <= 15
+    include_snippets = cfg.include_test_source and len(prompt_candidates) <= cfg.max_candidates_with_source
     top_k = min(len(prompt_candidates), cfg.top_k_output)
     candidate_blocks: list[str] = []
     for idx, nodeid in enumerate(prompt_candidates, start=1):
@@ -377,9 +394,10 @@ def _call_gemini(prompt: str, config: LLMConfig) -> LLMResponse:
             "responseMimeType": "application/json",
         },
     }
+    # The key goes into a header: in the URL it would end up in error messages and audit logs.
     resp = requests.post(
         url,
-        params={"key": api_key},
+        headers={"x-goog-api-key": api_key},
         json=payload,
         timeout=config.timeout_sec,
     )
@@ -389,11 +407,11 @@ def _call_gemini(prompt: str, config: LLMConfig) -> LLMResponse:
         text = body["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError, IndexError, TypeError) as exc:
         raise ValueError(f"unexpected_gemini_response: {exc}") from exc
-    usage = body.get("usageMetadata", {})
+    usage = body.get("usageMetadata") or {}
     return LLMResponse(
         text=text,
-        prompt_tokens=int(usage.get("promptTokenCount", 0)),
-        completion_tokens=int(usage.get("candidatesTokenCount", 0)),
+        prompt_tokens=int(usage.get("promptTokenCount") or 0),
+        completion_tokens=int(usage.get("candidatesTokenCount") or 0),
     )
 
 
@@ -446,11 +464,14 @@ def _call_openai_compatible(prompt: str, config: LLMConfig) -> LLMResponse:
         text = body["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
         raise ValueError(f"unexpected_openai_response: {exc}") from exc
-    usage = body.get("usage", {})
+    if not text:
+        # Reasoning models return no content when they use up max_tokens before answering.
+        raise ValueError("empty_response: the model returned no text")
+    usage = body.get("usage") or {}
     return LLMResponse(
         text=text,
-        prompt_tokens=int(usage.get("prompt_tokens", 0)),
-        completion_tokens=int(usage.get("completion_tokens", 0)),
+        prompt_tokens=int(usage.get("prompt_tokens") or 0),
+        completion_tokens=int(usage.get("completion_tokens") or 0),
     )
 
 
@@ -515,6 +536,11 @@ def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
         completion_tokens=int(usage.get("output_tokens") or 0),
         cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
     )
+
+
+def _mask_keys(text: str) -> str:
+    """Hide API keys that appear as URL parameters in an error message."""
+    return _URL_KEY_RE.sub(r"\1***", text)
 
 
 def _save_audit_log(audit_dir: Path, record: dict) -> str:
@@ -607,13 +633,13 @@ def prioritize_by_llm(
         reasons = llm_reasons
     except requests.Timeout as exc:
         fallback_used = True
-        fallback_reason = f"timeout: {exc}"
+        fallback_reason = _mask_keys(f"timeout: {exc}")
     except requests.RequestException as exc:
         fallback_used = True
-        fallback_reason = f"http_error: {exc}"
+        fallback_reason = _mask_keys(f"http_error: {exc}")
     except (ValueError, RuntimeError, TimeoutError) as exc:
         fallback_used = True
-        fallback_reason = str(exc)
+        fallback_reason = _mask_keys(str(exc))
 
     latency_sec = round(time.perf_counter() - t0, 6)
     cost_usd = (

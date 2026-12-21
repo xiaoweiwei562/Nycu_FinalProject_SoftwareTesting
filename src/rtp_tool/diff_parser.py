@@ -34,7 +34,7 @@ class DiffResult:
 
 
 def _normalize_path(path: str) -> str:
-    return path.replace("\\", "/").lstrip("./")
+    return path.replace("\\", "/").removeprefix("./")
 
 
 def _is_code_file(path: str) -> bool:
@@ -69,6 +69,10 @@ def parse_unified_diff(diff_text: str) -> DiffResult:
             if not current_is_code and chosen not in seen_non_code:
                 seen_non_code.add(chosen)
                 non_code_files.append(chosen)
+            continue
+        if line.startswith("diff --git "):
+            # A header we cannot read: forget the previous file instead of crediting it with these hunks.
+            current_file = None
             continue
 
         if current_file is None or not current_is_code:
@@ -113,8 +117,16 @@ def get_git_diff(
     target_ref: str | None = None,
     pathspecs: list[str] | None = None,
 ) -> str:
-    """Run ``git diff -U0`` in ``repo_path`` and return the unified diff text."""
-    cmd = ["git", "diff", "-U0", "--no-color"]
+    """Run ``git diff -U0`` in ``repo_path`` and return the unified diff text.
+
+    Paths are relative to ``repo_path`` (which may be a sub-folder of the git
+    repo), file names are not escaped, and the output format does not depend on
+    the user's own git configuration.
+    """
+    cmd = [
+        "git", "-c", "core.quotepath=off", "diff", "-U0", "--inter-hunk-context=0", "--no-color",
+        "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--relative",
+    ]
     if base_ref and target_ref:
         cmd.extend([base_ref, target_ref])
     elif base_ref:

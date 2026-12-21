@@ -276,7 +276,8 @@ def cmd_llm(args: argparse.Namespace) -> int:
         runs = list(done.get(cid, []))
         while len(runs) < args.runs:
             cfg = LLMConfig(
-                provider=args.provider, model=args.model, timeout_sec=args.timeout, audit_dir=tag_dir / "llm_audit" / cid
+                provider=args.provider, model=args.model, timeout_sec=args.timeout,
+                include_test_source=args.with_test_source, audit_dir=tag_dir / "llm_audit" / cid,
             )
             quota_waits = 0
             while True:
@@ -462,6 +463,10 @@ def main() -> int:
     p.add_argument("--quota-wait-sec", type=float, default=300.0)
     p.add_argument("--max-quota-waits", type=int, default=60)
     p.add_argument("--workers", type=int, default=1, help="Cases to run in parallel (keep 1 for rate-limited APIs)")
+    p.add_argument(
+        "--with-test-source", action="store_true",
+        help="Also show the LLM the test code (off in all reported results: they use test names only)",
+    )
     p.set_defaults(func=cmd_llm)
 
     p = sub.add_parser("execute")

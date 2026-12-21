@@ -40,6 +40,7 @@ def run_benchmark(
     model: str | None = None,
     timeout_sec: float = 45.0,
     delay_sec: float = 0.0,
+    with_test_source: bool = False,
 ) -> dict:
     repo = repo.resolve()
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
@@ -132,6 +133,7 @@ def run_benchmark(
                             provider=provider,
                             model=model,
                             timeout_sec=timeout_sec,
+                            include_test_source=with_test_source,
                             audit_dir=audit_dir / cid,
                         )
                         l_res = prioritize_by_llm(
@@ -271,6 +273,10 @@ def main() -> int:
     parser.add_argument("--model", default=None)
     parser.add_argument("--timeout", type=float, default=45.0)
     parser.add_argument("--delay-sec", type=float, default=0.0)
+    parser.add_argument(
+        "--with-test-source", action="store_true",
+        help="Also show the LLM the test code (off in all reported results: they use test names only)",
+    )
     args = parser.parse_args()
 
     run_benchmark(
@@ -283,6 +289,7 @@ def main() -> int:
         model=args.model,
         timeout_sec=args.timeout,
         delay_sec=args.delay_sec,
+        with_test_source=args.with_test_source,
     )
     return 0
 

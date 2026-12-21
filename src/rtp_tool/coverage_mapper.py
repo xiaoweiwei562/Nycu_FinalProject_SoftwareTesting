@@ -18,6 +18,7 @@ _PLUGIN_CODE = '''
 """Temporary pytest plugin that switches coverage.py context per test nodeid."""
 import os
 import coverage
+import pytest
 
 _cov = None
 
@@ -31,7 +32,9 @@ def pytest_sessionstart(session):
     _cov = coverage.Coverage(**kwargs)
     _cov.start()
 
-def pytest_runtest_call(item):
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    # Start before the fixtures run, so code they execute is credited to the test that needs them.
     if _cov is not None:
         _cov.switch_context(item.nodeid)
 

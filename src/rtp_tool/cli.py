@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
+import shlex
 import sys
 import time
 
@@ -19,18 +21,26 @@ from .pytest_runner import collect_tests, run_ordered_tests
 from .rule_prioritizer import PrioritizationResult, prioritize_by_rule
 
 
-def _load_or_build_coverage(args: argparse.Namespace) -> CoverageMap | None:
-    if args.coverage_map:
-        cov_path = Path(args.coverage_map)
-        if cov_path.is_file():
-            return CoverageMap.load(cov_path)
-    return None
+def _split_pytest_args(text: str) -> list[str] | None:
+    """Split ``--pytest-args`` like a shell would, keeping backslashes of Windows paths."""
+    if not text:
+        return None
+    return shlex.split(text.replace("\\", "\\\\") if os.name == "nt" else text)
+
+
+def _load_coverage(args: argparse.Namespace) -> CoverageMap | None:
+    if not args.coverage_map:
+        return None
+    cov_path = Path(args.coverage_map)
+    if not cov_path.is_file():
+        raise FileNotFoundError(f"coverage map not found: {cov_path} (create it with 'rtp-tool build-coverage')")
+    return CoverageMap.load(cov_path)
 
 
 def _cmd_build_coverage(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     out = Path(args.output).resolve()
-    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    pytest_args = _split_pytest_args(args.pytest_args)
     cov_map = build_coverage_map(
         repo_path=repo,
         output_path=out,
@@ -57,13 +67,14 @@ def _prioritize_once(
 ) -> tuple[PrioritizationResult, float]:
     t0 = time.perf_counter()
     pathspecs = [args.diff_path] if args.diff_path else None
-    raw_diff = get_git_diff(repo, base_ref=args.base_ref, pathspecs=pathspecs)
+    # Comparing with HEAD also covers changes that are already staged with "git add".
+    raw_diff = get_git_diff(repo, base_ref=args.base_ref or "HEAD", pathspecs=pathspecs)
     diff = parse_unified_diff(raw_diff)
     diff_sec = time.perf_counter() - t0
 
-    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    pytest_args = _split_pytest_args(args.pytest_args)
+    cov_map = _load_coverage(args)
     all_tests = collect_tests(repo, pytest_args=pytest_args)
-    cov_map = _load_or_build_coverage(args)
 
     if args.strategy == "original":
         return (
@@ -126,7 +137,7 @@ def _cmd_prioritize(args: argparse.Namespace) -> int:
 
 def _cmd_run(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
-    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    pytest_args = _split_pytest_args(args.pytest_args)
     result, overhead = _prioritize_once(args, repo)
     exec_res = run_ordered_tests(
         repo_path=repo,
@@ -164,12 +175,12 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 def _cmd_benchmark(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
-    pytest_args = args.pytest_args.split() if args.pytest_args else None
+    pytest_args = _split_pytest_args(args.pytest_args)
     runs = []
-    last_result = None
+    fallback_runs = 0
     for _ in range(args.runs):
         res, overhead = _prioritize_once(args, repo)
-        last_result = res
+        fallback_runs += res.fallback_used
         exec_res = run_ordered_tests(
             repo_path=repo,
             ordered_nodeids=res.ordered_tests,
@@ -182,7 +193,8 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
         "strategy": args.strategy,
         "runs": [r.to_dict() for r in runs],
         "summary": summary.to_dict(),
-        "fallback_used": last_result.fallback_used if last_result else False,
+        "fallback_used": fallback_runs > 0,
+        "fallback_runs": fallback_runs,
     }
     text = json.dumps(payload, indent=2, ensure_ascii=False)
     if args.output:
@@ -203,7 +215,7 @@ def _add_common_prioritize_args(parser: argparse.ArgumentParser) -> None:
         help="Prioritization strategy",
     )
     parser.add_argument("--coverage-map", default=None, help="Path to JSON coverage map")
-    parser.add_argument("--base-ref", default=None, help="Optional git base ref for diff")
+    parser.add_argument("--base-ref", default=None, help="Git ref to compare with (default: HEAD, i.e. all uncommitted changes)")
     parser.add_argument("--diff-path", default=None, help="Optional pathspec filter for git diff")
     parser.add_argument("--pytest-args", default="", help="Extra pytest args")
     parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai", "claude_cli"])

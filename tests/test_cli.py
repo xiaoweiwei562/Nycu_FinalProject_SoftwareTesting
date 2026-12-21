@@ -171,6 +171,8 @@ def test_cli_full_workflow(tmp_path: Path, capsys):
     bench_data = json.loads(bench_out.read_text(encoding="utf-8"))
     assert bench_data["summary"]["num_runs"] == 2
     assert bench_data["summary"]["first_fail_rank"]["median"] == 1.0
+    assert bench_data["fallback_used"] is False
+    assert bench_data["fallback_runs"] == 0
 
 
 def test_cli_prioritize_stdout_and_missing_coverage(tmp_path: Path, capsys):

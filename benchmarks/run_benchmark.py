@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import time
 
+from rtp_tool.additional_prioritizer import prioritize_by_additional
 from rtp_tool.coverage_mapper import build_coverage_map
 from rtp_tool.diff_parser import get_git_diff, parse_unified_diff
 from rtp_tool.lexical_prioritizer import prioritize_by_lexical
@@ -115,8 +116,12 @@ def run_benchmark(
                             "cost_usd": 0.0,
                             "llm_latency_sec": 0.0,
                         }
-                    elif strat == "lexical":
-                        x_res = prioritize_by_lexical(diff, rule_res, all_tests)
+                    elif strat in ("lexical", "additional"):
+                        x_res = (
+                            prioritize_by_lexical(diff, rule_res, all_tests)
+                            if strat == "lexical"
+                            else prioritize_by_additional(rule_res, cov_map, all_tests)
+                        )
                         order = x_res.ordered_tests
                         candidates = x_res.candidates
                         overhead = diff_sec + rule_res.latency_sec + x_res.latency_sec
@@ -267,7 +272,7 @@ def main() -> int:
     parser.add_argument("--repo", default="benchmarks/repos/tomlkit")
     parser.add_argument("--cases", default="benchmarks/tomlkit_cases.json")
     parser.add_argument("--out-dir", default="benchmarks/results")
-    parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "lexical", "llm"])
+    parser.add_argument("--strategies", nargs="+", default=["original", "rule"], choices=["original", "rule", "additional", "lexical", "llm"])
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--provider", default="gemini", choices=["gemini", "deepseek", "groq", "openai", "claude_cli"])
     parser.add_argument("--model", default=None)

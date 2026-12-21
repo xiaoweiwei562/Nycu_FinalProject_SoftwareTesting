@@ -81,6 +81,20 @@ def _apfd_pairs(strategies: list[str]) -> list[tuple[str, str]]:
     return pairs
 
 
+def _baseline_tests(apfd: dict[str, list], rank: dict[str, list] | None = None) -> list[dict]:
+    """Compare the additional-coverage baseline with rule, and every LLM with that baseline.
+
+    The baseline was added after the other results were known, so these tests form
+    their own Holm family and leave the earlier one unchanged.
+    """
+    pairs = [("additional", "rule")] + [(s, "additional") for s in apfd if s.startswith("llm_")]
+    tests = [paired(f"{a} vs {b} (APFD)", apfd[a], apfd[b], True) for a, b in pairs]
+    holm(tests)
+    if rank is not None:
+        tests += [paired(f"{a} vs {b} (Rank)", rank[a], rank[b], False) for a, b in pairs]
+    return tests
+
+
 def holm(tests: list[dict]) -> None:
     """Add Holm-Bonferroni adjusted p-values in place."""
     order = sorted(range(len(tests)), key=lambda i: tests[i]["p_value"])
@@ -114,6 +128,19 @@ def count_new_failing_tests(cases: list[dict]) -> dict:
 
 def _col(cases: list[dict], strategy: str, metric: str) -> list[float]:
     return [c["strategies"][strategy]["summary"][metric]["median"] for c in cases]
+
+
+def _random_candidates_study1(main: list[dict], cases_meta: list[dict], rule_apfd: list) -> dict:
+    """Expected APFD of a random candidate order; every failing test of Study 1 is a candidate, or none is (#07)."""
+    expected = []
+    for case, meta, rule in zip(main, cases_meta, rule_apfd):
+        n, count = case["total_tests"], case["candidate_count"]
+        assert case["case_id"] == meta["case_id"]
+        expected.append(1 - Fraction(count + 1, 2 * n) + Fraction(1, 2 * n) if count else rule)
+    return {
+        "mean_apfd": round(float(statistics.mean(expected)), 6),
+        "rule_vs_random": paired("rule vs random_expected (APFD)", rule_apfd, expected, True),
+    }
 
 
 def study1() -> dict:
@@ -161,6 +188,13 @@ def study1() -> dict:
         paired("lexical vs rule (Rank)", lex_r, rule_r, False),
         paired("llm_120b vs lexical (Rank)", llm_r, lex_r, False),
     ]
+    add = json.loads((RES / "additional_summary.json").read_text(encoding="utf-8"))["cases"]
+    add_by_id = {c["case_id"]: c for c in add}
+    add_a = _col_apfd([add_by_id[c["case_id"]] for c in main], "additional")
+    add_r = _col([add_by_id[c["case_id"]] for c in main], "additional", "first_fail_rank")
+    for row, value in zip(rows, add_r):
+        row["additional_rank"] = value
+    first_tests = {"rule": (rule_a, rule_r), "additional": (add_a, add_r), "llm_120b": (llm_a, llm_r)}
     claude = None
     if claude_by_id:
         cl_a = _col_apfd([claude_by_id[c["case_id"]] for c in main], "llm")
@@ -173,6 +207,7 @@ def study1() -> dict:
             paired("claude vs lexical (Rank)", cl_r, lex_r, False),
         ]
         with_cands = [r for r in rows if r["candidate_count"] > 0]
+        first_tests["llm_claude"] = (cl_a, cl_r)
         claude = {
             "mean_apfd": round(float(statistics.mean(cl_a)), 6),
             "median_apfd": round(float(statistics.median(cl_a)), 6),
@@ -191,7 +226,13 @@ def study1() -> dict:
         "lexical_median_apfd": round(float(statistics.median(lex_a)), 6),
         "lexical_median_rank": statistics.median(lex_r),
         "lexical_median_ttff": round(statistics.median([r["lexical_ttff"] for r in rows]), 4),
+        "additional_mean_apfd": round(float(statistics.mean(add_a)), 6),
+        "additional_median_rank": statistics.median(add_r),
+        "random_candidates": _random_candidates_study1(main, cases_meta, rule_a),
         "wilcoxon_tests": tests,
+        "baseline_tests": _baseline_tests(
+            {k: v[0] for k, v in first_tests.items()}, {k: v[1] for k, v in first_tests.items()}
+        ),
     }
 
 
@@ -249,6 +290,9 @@ def study2(summary_name: str = "mutation_summary") -> dict:
         "operators": {op: sum(1 for c in cases if c["operator"] == op) for op in sorted({c["operator"] for c in cases})},
         "per_strategy": per_strategy,
         "wilcoxon_tests": apfd_tests + rank_tests,
+        "baseline_tests": _baseline_tests(
+            {s: _col_apfd(cases, s) for s in strategies}, {s: _col(cases, s, "first_fail_rank") for s in strategies}
+        ),
     }
 
 
@@ -302,7 +346,9 @@ def study2_robustness(summary_name: str = "mutation_summary") -> dict:
     n = len(all_tests)
 
     apfd: dict[str, list[Fraction]] = {s: [] for s in [*strategies, "random_expected", "lexical_hunk"]}
-    rank: dict[str, list[float]] = {s: [] for s in ["rule", "lexical", "lexical_hunk", *[f"llm_{t}" for t in tags]]}
+    rank: dict[str, list[float]] = {
+        s: [] for s in ["rule", "additional", "lexical", "lexical_hunk", *[f"llm_{t}" for t in tags]]
+    }
     movable = []
     for case in cases:
         cid = case["case_id"]
@@ -322,6 +368,9 @@ def study2_robustness(summary_name: str = "mutation_summary") -> dict:
         apfd["original"].append(score(all_tests))
         apfd["rule"].append(score(rule_order))
         rank["rule"].append(min(ranks(rule_order)))
+        add_order = bundle["additional_candidates"] + remainder
+        apfd["additional"].append(score(add_order))
+        rank["additional"].append(min(ranks(add_order)))
         lex_order = bundle["lexical_candidates"] + remainder
         apfd["lexical"].append(score(lex_order))
         rank["lexical"].append(min(ranks(lex_order)))
@@ -379,6 +428,19 @@ def study2_robustness(summary_name: str = "mutation_summary") -> dict:
     cluster_tests = [paired(f"{a} vs {b} (APFD)", clustered[a], clustered[b], True) for a, b in _apfd_pairs(strategies)]
     holm(cluster_tests)
 
+    # Does the verdict on each LLM depend on how it is computed? Metric x unit, always with the fixed failing list.
+    def by_function(values: list) -> list:
+        return [sum(Fraction(values[i]) for i in idxs) / len(idxs) for idxs in groups.values()]
+
+    verdict_grid = []
+    for tag in tags:
+        for other in ("rule", "additional"):
+            for metric, table, higher in (("APFD", apfd, True), ("Rank", rank, False)):
+                a, b = table[f"llm_{tag}"], table[other]
+                name = f"llm_{tag} vs {other} ({metric})"
+                verdict_grid.append({"unit": "mutant", **paired(name, a, b, higher)})
+                verdict_grid.append({"unit": "function", **paired(name, by_function(a), by_function(b), higher)})
+
     def wtl(a: list, b: list, keep: list[bool]) -> dict:
         d = [x - y for x, y, k in zip(a, b, keep) if k]
         return {"n": len(d), "wins": sum(x > 0 for x in d), "ties": sum(x == 0 for x in d), "losses": sum(x < 0 for x in d)}
@@ -412,7 +474,9 @@ def study2_robustness(summary_name: str = "mutation_summary") -> dict:
             "apfd_comparisons": len(fixed_tests),
             "wilcoxon_tests": fixed_tests,
             "extra_tests_unadjusted": extra_tests,
+            "baseline_tests": _baseline_tests({s: apfd[s] for s in strategies}),
         },
+        "verdict_grid_unadjusted": verdict_grid,
         "function_clusters": {
             "num_functions": len(groups),
             "largest_clusters": sorted(((k, len(v)) for k, v in groups.items() if len(v) > 1), key=lambda kv: -kv[1]),
@@ -446,6 +510,9 @@ def main() -> int:
     print(f"Study 1: {audit['new_in_fix_commit']}/{audit['failing_tests']} failing tests were added by the fix commit")
     print(f"  lexical mean APFD={s1['lexical_mean_apfd']:.4f}, median rank={s1['lexical_median_rank']}; claude={s1.get('claude')}")
     _show(s1["wilcoxon_tests"])
+    print(f"  additional mean APFD={s1['additional_mean_apfd']:.4f}, median rank={s1['additional_median_rank']}")
+    _show(s1["baseline_tests"], only="")
+    print(f"  random candidate order: {s1['random_candidates']}")
     for key, rob_key in (("study2_seeded_regressions", "study2_robustness"),
                          ("study2_claude_all_sampled", "study2_claude_all_sampled_robustness")):
         if key not in summary:
@@ -457,6 +524,11 @@ def main() -> int:
             print(f"  {name:<11} mean_apfd={st['mean_apfd']:.4f} med_rank={st['median_rank']:<6} mean_rank={st['mean_rank']:<8} "
                   f"rank1={st['rank1_cases']:<3} top5={st['top5_cases']:<3} fb={st['fallbacks']}/{st['llm_calls']}")
         _show(s2["wilcoxon_tests"])
+        print(" additional-coverage baseline (own Holm family):")
+        _show(s2["baseline_tests"], only="")
+        print(" metric x unit, fixed failing list (unadjusted):")
+        for t in rob["verdict_grid_unadjusted"]:
+            print(f"  {t['comparison']:<38} per {t['unit']:<9} W/T/L={t['wins']}/{t['ties']}/{t['losses']} p={t['p_value']:.4f}")
         print(" fixed failing set:")
         _show(rob["fixed_failing_set"]["wilcoxon_tests"])
         print(" extra (unadjusted): random-order expectation and hunk-aware name control")

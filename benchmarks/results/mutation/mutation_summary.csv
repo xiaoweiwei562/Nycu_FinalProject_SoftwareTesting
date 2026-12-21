@@ -1,6 +1,7 @@
 case_id,mutant_id,operator,change,total_failures,candidate_count,strategy,first_fail_rank_median,apfd_median,top5_ratio_median,ttff_sec_median,fallbacks
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,original,460.0,0.161598,0.0,0.873417,0
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,rule,5.0,0.990065,0.333333,0.47822,0
+mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,additional,2.0,0.992498,0.333333,1.033244,0
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,lexical,1.0,0.996148,0.666667,0.477289,0
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,llm_120b,1.0,0.995742,0.666667,2.195118,0
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,rrf_120b,3.0,0.993715,0.333333,2.171315,0
@@ -10,6 +11,7 @@ mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,llm_claude,1.0,0.
 mut_01,tomlkit/_utils.py:68:26:CONST_INT,CONST_INT,0 -> 1,3,12,rrf_claude,2.0,0.994526,0.666667,5.135883,0
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,original,68.0,0.917883,0.0,0.533439,0
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,rule,1.0,0.999392,1.0,0.45803,0
+mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,additional,1.0,0.999392,1.0,0.851653,0
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,lexical,1.0,0.999392,1.0,0.458075,0
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,llm_120b,1.0,0.999392,1.0,1.329036,0
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,rrf_120b,1.0,0.999392,1.0,1.32914,0
@@ -19,6 +21,7 @@ mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.d
 mut_02,tomlkit/api.py:206:7:NOT_DROP,NOT_DROP,"not isinstance(value, _datetime.datetime) -> isinstance(value, _datetime.datetime)",1,1,rrf_claude,1.0,0.999392,1.0,2.864311,0
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,original,321.0,0.195313,0.0,0.755455,0
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,rule,1.0,0.987226,0.238095,0.468662,0
+mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,additional,1.0,0.987226,0.238095,0.954983,0
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,lexical,1.0,0.987226,0.238095,0.538238,0
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,llm_120b,1.0,0.987226,0.238095,11.064847,0
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,rrf_120b,1.0,0.987226,0.238095,11.044953,0
@@ -28,6 +31,7 @@ mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,llm_claude,1.0,0.9
 mut_03,tomlkit/container.py:630:14:CMP,CMP,in -> not in,21,21,rrf_claude,1.0,0.987226,0.238095,5.00311,0
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,original,506.0,0.369221,0.0,0.878911,0
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,rule,2.0,0.996148,1.0,0.485845,0
+mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,additional,1.0,0.997364,1.0,0.808359,0
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,lexical,2.0,0.996148,1.0,0.485902,0
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,llm_120b,1.0,0.997364,1.0,1.774205,0
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,rrf_120b,1.0,0.996553,1.0,1.767439,0
@@ -37,6 +41,7 @@ mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,llm_claude,1.0,0.
 mut_04,tomlkit/parser.py:678:27:CONST_INT,CONST_INT,1 -> 2,3,5,rrf_claude,1.0,0.996553,1.0,4.555239,0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,original,1.0,0.597694,0.04878,0.494067,0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,rule,1.0,0.843704,0.097561,0.484831,0
+mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,additional,1.0,0.909456,0.073171,0.870971,0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,lexical,2.0,0.843407,0.073171,0.49013,0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,llm_120b,2.0,0.84406,0.097561,28.728099,0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,rrf_120b,1.0,0.843941,0.097561,28.77464,0
@@ -46,6 +51,7 @@ mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,llm_claude,3.0
 mut_05,tomlkit/source.py:197:47:CONST_INT,CONST_INT,0 -> 1,41,255,rrf_claude,2.0,0.844356,0.097561,9.062083,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,original,791.0,0.034915,0.0,1.037578,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,rule,2.0,0.994769,0.6,0.459999,0
+mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,additional,3.0,0.993796,0.4,0.878034,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,lexical,1.0,0.995255,0.6,0.458605,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,llm_120b,1.0,0.995985,0.8,9.870607,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,rrf_120b,1.0,0.995255,0.6,9.821058,0
@@ -55,6 +61,7 @@ mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,llm_claude,1.0,0.995742,0
 mut_06,tomlkit/toml_file.py:53:24:CMP,CMP,== -> !=,5,8,rrf_claude,1.0,0.995255,0.6,7.393307,0
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,original,494.0,0.202776,0.0,0.907412,0
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,rule,1.0,0.993309,0.454545,0.500958,0
+mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,additional,1.0,0.993309,0.454545,0.955844,0
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,lexical,1.0,0.993309,0.454545,0.501044,0
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,llm_120b,1.0,0.993309,0.454545,11.490228,0
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,rrf_120b,1.0,0.993309,0.454545,11.475374,0
@@ -64,6 +71,7 @@ mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,llm_claude,1.0,0.9933
 mut_07,tomlkit/_utils.py:169:14:CMP,CMP,in -> not in,11,11,rrf_claude,1.0,0.993309,0.454545,4.863943,0
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,original,318.0,0.44708,0.0,0.737674,0
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,rule,4.0,0.979927,0.333333,0.480151,0
+mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,additional,1.0,0.992498,0.333333,0.87476,0
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,lexical,3.0,0.993715,0.333333,0.566364,0
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,llm_120b,2.0,0.994931,0.666667,15.924771,0
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,rrf_120b,3.0,0.988443,0.333333,15.857096,0
@@ -73,6 +81,7 @@ mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,llm_claude
 mut_08,tomlkit/api.py:247:40:CONST_BOOL,CONST_BOOL,False -> True,3,27,rrf_claude,4.0,0.992092,0.333333,6.439047,0
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,original,501.0,0.216158,0.0,0.964069,0
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,rule,1.0,0.993309,0.454545,0.478454,0
+mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,additional,1.0,0.993309,0.454545,0.849339,0
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,lexical,1.0,0.993309,0.454545,0.478553,0
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,llm_120b,1.0,0.993309,0.454545,10.920156,0
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,rrf_120b,1.0,0.993309,0.454545,10.912597,0
@@ -82,6 +91,7 @@ mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,llm_claude,1.0,0.
 mut_09,tomlkit/container.py:1317:31:CMP,CMP,is -> is not,11,11,rrf_claude,1.0,0.993309,0.454545,4.592204,0
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,original,333.0,0.509489,0.0,0.788073,0
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,rule,1.0,0.894161,0.25,0.484774,0
+mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,additional,2.0,0.888622,0.210526,0.795268,0
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,lexical,1.0,0.894161,0.25,0.481616,0
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,llm_120b,1.0,0.884158,0.277778,12.530294,0
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,rrf_120b,1.0,0.884293,0.277778,12.532914,0
@@ -91,6 +101,7 @@ mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,llm_claude,1.0,0.88415
 mut_10,tomlkit/items.py:345:32:CMP,CMP,in -> not in,20,17,rrf_claude,1.0,0.884293,0.277778,5.433217,0
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,original,793.0,0.034672,0.0,1.090502,0
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,rule,2.0,0.997567,1.0,0.47346,0
+mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,additional,2.0,0.997567,1.0,0.925001,0
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,lexical,2.0,0.997567,1.0,0.473514,0
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,llm_120b,1.0,0.998175,1.0,9.37818,0
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,rrf_120b,2.0,0.997567,1.0,9.381452,0
@@ -100,6 +111,7 @@ mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,llm_claude,1.0,0.998175,1
 mut_11,tomlkit/toml_file.py:41:32:CMP,CMP,== -> !=,2,3,rrf_claude,2.0,0.997567,1.0,7.449859,0
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,original,422.0,0.449513,0.0,0.823442,0
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,rule,106.0,0.870438,0.0,0.54096,0
+mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,additional,10.0,0.984793,0.0,0.958635,0
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,lexical,2.0,0.997567,1.0,0.48333,0
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,llm_120b,8.0,0.989051,0.0,28.343447,0
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,rrf_120b,37.0,0.953163,0.0,28.369661,0
@@ -109,6 +121,7 @@ mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,llm_claude,3.0,0.99635
 mut_12,tomlkit/_utils.py:128:41:BOOL,BOOL,or -> and,2,110,rrf_claude,28.0,0.96472,0.0,5.861069,0
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,original,487.0,0.222019,0.0,0.858692,0
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,rule,5.0,0.992498,0.333333,0.473704,0
+mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,additional,5.0,0.992498,0.333333,1.05261,0
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,lexical,5.0,0.992498,0.333333,0.473778,0
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,llm_120b,4.0,0.993715,0.666667,7.205454,0
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,rrf_120b,4.0,0.993309,0.333333,7.213474,0
@@ -118,6 +131,7 @@ mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,llm_claude
 mut_13,tomlkit/api.py:260:50:CONST_BOOL,CONST_BOOL,True -> False,3,10,rrf_claude,5.0,0.992498,0.333333,4.572693,0
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,original,792.0,0.034367,0.0,1.066319,0
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,rule,3.0,0.994526,0.5,0.478503,0
+mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,additional,2.0,0.995134,0.75,0.816217,0
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,lexical,3.0,0.994526,0.5,0.478564,0
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,llm_120b,2.0,0.995742,0.75,10.230676,0
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,rrf_120b,2.0,0.994526,0.5,10.254978,0
@@ -127,6 +141,7 @@ mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,llm_claude,1.0,0.995742,0.
 mut_14,tomlkit/toml_file.py:36:26:CMP,CMP,> -> <=,4,7,rrf_claude,3.0,0.994526,0.5,8.211313,0
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,original,69.0,0.613828,0.0,0.552017,0
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,rule,1.0,0.892822,0.133333,0.465801,0
+mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,additional,1.0,0.989335,0.333333,0.773319,0
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,lexical,91.0,0.878224,0.0,0.518276,0
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,llm_120b,1.0,0.990876,0.333333,30.35021,0
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,rrf_120b,1.0,0.961192,0.133333,30.338888,0
@@ -136,6 +151,7 @@ mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,llm_claude,1.0,0.9908
 mut_15,tomlkit/_utils.py:131:32:BOOL,BOOL,and -> or,15,108,rrf_claude,1.0,0.961192,0.133333,6.773961,0
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,original,60.0,0.66658,0.0,0.534903,0
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,rule,1.0,0.985141,0.238095,0.472043,0
+mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,additional,1.0,0.982476,0.190476,0.783671,0
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,lexical,1.0,0.985141,0.238095,0.472154,0
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,llm_120b,1.0,0.985141,0.238095,15.366655,0
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,rrf_120b,1.0,0.985141,0.238095,15.366759,0
@@ -145,6 +161,7 @@ mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) ->
 mut_16,tomlkit/api.py:143:11:NOT_DROP,NOT_DROP,not _INTEGER_RE.fullmatch(raw) -> _INTEGER_RE.fullmatch(raw),21,29,rrf_claude,1.0,0.985141,0.238095,4.518873,0
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,original,321.0,0.180251,0.0,0.785049,0
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,rule,1.0,0.989659,0.166667,0.454091,0
+mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,additional,2.0,0.991079,0.333333,0.789117,0
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,lexical,2.0,0.989457,0.166667,0.464228,0
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,llm_120b,3.0,0.98824,0.166667,12.476958,0
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,rrf_120b,3.0,0.989051,0.333333,12.476421,0
@@ -154,6 +171,7 @@ mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,llm_claude,3.0,0.99
 mut_17,tomlkit/container.py:467:27:CMP,CMP,in -> not in,6,15,rrf_claude,3.0,0.990268,0.333333,5.125049,0
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,original,791.0,0.03528,0.0,1.038475,0
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,rule,2.0,0.99635,1.0,0.46586,0
+mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,additional,2.0,0.996046,0.75,0.744495,0
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,lexical,1.0,0.996655,1.0,0.452314,0
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,llm_120b,2.0,0.99635,1.0,8.093387,0
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,rrf_120b,1.0,0.99635,0.75,8.127532,0
@@ -163,6 +181,7 @@ mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,llm_claude,2.0,0.99635,1.
 mut_18,tomlkit/toml_file.py:55:26:CMP,CMP,== -> !=,4,6,rrf_claude,1.0,0.99635,0.75,6.180261,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,original,6.0,0.626399,0.0,0.537063,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,rule,1.0,0.990876,0.333333,0.472991,0
+mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,additional,1.0,0.990876,0.333333,0.815992,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,lexical,1.0,0.990876,0.333333,0.449862,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,llm_120b,1.0,0.990876,0.333333,11.371122,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,rrf_120b,1.0,0.990876,0.333333,11.363488,0
@@ -172,6 +191,7 @@ mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,llm_claude,1.0,0
 mut_19,tomlkit/_utils.py:86:26:CONST_INT,CONST_INT,3 -> 4,15,15,rrf_claude,1.0,0.990876,0.333333,5.724681,0
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,original,183.0,0.559093,0.0,0.612691,0
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,rule,183.0,0.559093,0.0,0.613134,0
+mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,additional,183.0,0.559093,0.0,0.996554,0
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,lexical,183.0,0.559093,0.0,0.613137,0
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,llm_120b,183.0,0.559093,0.0,0.613134,3
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,rrf_120b,183.0,0.559093,0.0,0.613136,3
@@ -181,6 +201,7 @@ mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,llm_claude
 mut_20,tomlkit/api.py:164:19:CONST_BOOL,CONST_BOOL,True -> False,27,0,rrf_claude,183.0,0.559093,0.0,0.613135,3
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,original,411.0,0.453569,0.0,0.84473,0
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,rule,1.0,0.997364,1.0,0.500388,0
+mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,additional,2.0,0.996959,1.0,0.845329,0
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,lexical,1.0,0.997364,1.0,0.500448,0
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,llm_120b,3.0,0.995742,1.0,8.29609,0
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,rrf_120b,2.0,0.996553,1.0,8.260631,0
@@ -190,6 +211,7 @@ mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,llm_claude,2.0,0.996553
 mut_21,tomlkit/items.py:1897:28:CMP,CMP,not in -> in,3,5,rrf_claude,2.0,0.996959,1.0,4.1371,0
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,original,793.0,0.034672,0.0,1.053252,0
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,rule,2.0,0.997567,1.0,0.476516,0
+mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,additional,2.0,0.997567,1.0,0.802561,0
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,lexical,2.0,0.997567,1.0,0.47658,0
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,llm_120b,2.0,0.997567,1.0,6.726889,0
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,rrf_120b,2.0,0.997567,1.0,6.73853,0
@@ -199,6 +221,7 @@ mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,llm_claude,1.0,
 mut_22,tomlkit/toml_file.py:41:36:CONST_INT,CONST_INT,0 -> 1,2,3,rrf_claude,2.0,0.997567,1.0,8.871515,0
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,original,460.0,0.427616,0.0,0.831744,0
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,rule,12.0,0.981955,0.0,0.50052,0
+mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,additional,2.0,0.986415,0.333333,1.336603,0
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,lexical,17.0,0.975872,0.0,0.500601,0
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,llm_120b,6.0,0.990065,0.0,16.614207,0
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,rrf_120b,3.0,0.985199,0.166667,16.608937,0
@@ -208,6 +231,7 @@ mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,llm_claude,2.0,0.993309,
 mut_23,tomlkit/_utils.py:56:38:BOOL,BOOL,or -> and,6,26,rrf_claude,3.0,0.985807,0.166667,8.841452,0
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,original,167.0,0.618064,0.0,0.597595,0
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,rule,1.0,0.981144,0.16129,0.460287,0
+mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,additional,1.0,0.981144,0.16129,0.872522,0
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,lexical,1.0,0.981144,0.16129,0.460408,0
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,llm_120b,1.0,0.981144,0.16129,18.026814,0
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,rrf_120b,1.0,0.981144,0.16129,18.030664,0
@@ -217,6 +241,7 @@ mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),3
 mut_24,tomlkit/api.py:314:7:NOT_DROP,NOT_DROP,not parser.end() -> parser.end(),31,31,rrf_claude,1.0,0.981144,0.16129,4.703381,0
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,original,501.0,0.183658,0.0,0.857532,0
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,rule,1.0,0.990876,0.333333,0.475079,0
+mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,additional,1.0,0.990876,0.333333,0.993114,0
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,lexical,1.0,0.990876,0.333333,0.477461,0
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,llm_120b,1.0,0.990876,0.333333,12.821213,0
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,rrf_120b,1.0,0.990876,0.333333,12.821303,0
@@ -226,6 +251,7 @@ mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,llm_claude,1.0,0.9
 mut_25,tomlkit/container.py:559:18:CMP,CMP,is not -> is,15,15,rrf_claude,1.0,0.990876,0.333333,4.544812,0
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,original,4.0,0.322486,0.041667,0.498412,0
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,rule,1.0,0.966697,0.083333,0.486783,0
+mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,additional,1.0,0.978406,0.125,0.858748,0
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,lexical,8.0,0.960513,0.0,0.46044,0
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,llm_120b,2.0,0.961071,0.041667,23.467805,0
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,rrf_120b,2.0,0.963098,0.125,23.478357,0
@@ -235,6 +261,7 @@ mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,llm_claude,1.0,0.9698
 mut_26,tomlkit/parser.py:804:30:CMP,CMP,in -> not in,24,47,rrf_claude,2.0,0.968877,0.083333,8.846054,0
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,original,797.0,0.031022,0.0,1.063452,0
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,rule,7.0,0.992092,0.0,0.480179,0
+mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,additional,5.0,0.994526,1.0,0.764269,0
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,lexical,7.0,0.992092,0.0,0.480239,0
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,llm_120b,7.0,0.992092,0.0,10.353967,0
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,rrf_120b,7.0,0.992092,0.0,10.358787,0
@@ -244,6 +271,7 @@ mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,llm_claude,2.0,
 mut_27,tomlkit/toml_file.py:36:29:CONST_INT,CONST_INT,0 -> 1,1,7,rrf_claude,5.0,0.994526,1.0,8.492096,0
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,original,188.0,0.492701,0.0,0.598503,0
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,rule,1.0,0.997263,1.0,0.458738,0
+mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,additional,1.0,0.996655,1.0,0.776494,0
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,lexical,1.0,0.997263,1.0,0.458792,0
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,llm_120b,1.0,0.997263,1.0,8.378771,0
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,rrf_120b,1.0,0.997263,1.0,8.381225,0
@@ -253,6 +281,7 @@ mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,llm_claude,1.0,0.996
 mut_28,tomlkit/api.py:295:20:CONST_INT,CONST_INT,1 -> 2,4,5,rrf_claude,1.0,0.997263,1.0,4.161276,0
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,original,47.0,0.571573,0.0,0.56512,0
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,rule,1.0,0.99635,0.833333,0.455365,0
+mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,additional,1.0,0.99635,0.833333,0.750619,0
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,lexical,1.0,0.99635,0.833333,0.486715,0
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,llm_120b,1.0,0.99635,0.833333,9.282085,0
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,rrf_120b,1.0,0.99635,0.833333,9.26689,0
@@ -262,6 +291,7 @@ mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.i
 mut_29,tomlkit/container.py:61:16:NOT_DROP,NOT_DROP,not key.is_dotted() -> key.is_dotted(),6,6,rrf_claude,1.0,0.99635,0.833333,4.047421,0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,original,439.0,0.399635,0.0,0.81133,0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,rule,5.0,0.990065,0.333333,0.480566,0
+mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,additional,4.0,0.992903,0.333333,0.760369,0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,lexical,2.0,0.995742,0.666667,0.458316,0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,llm_120b,1.0,0.996553,0.666667,11.654699,0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,rrf_120b,4.0,0.993309,0.666667,11.666652,0
@@ -271,6 +301,7 @@ mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,llm_claude,1.0,0.998175,1.0
 mut_30,tomlkit/items.py:1044:32:CMP,CMP,>= -> <,3,11,rrf_claude,1.0,0.994526,0.333333,7.572989,0
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,original,7.0,0.971006,0.0,0.506678,0
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,rule,2.0,0.995742,0.666667,0.491737,0
+mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,additional,1.0,0.986415,0.333333,0.73192,0
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,lexical,38.0,0.951946,0.0,0.502251,0
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,llm_120b,17.0,0.977494,0.0,21.325485,0
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,rrf_120b,4.0,0.990876,0.333333,21.312935,0
@@ -280,6 +311,7 @@ mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,llm_claude,9.0,0.98641
 mut_31,tomlkit/parser.py:1222:26:BOOL,BOOL,and -> or,3,46,rrf_claude,2.0,0.995337,0.666667,6.168338,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,original,792.0,0.034428,0.0,1.060491,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,rule,3.0,0.994526,0.6,0.468694,0
+mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,additional,2.0,0.995499,0.8,0.753726,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,lexical,2.0,0.995742,0.8,0.460841,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,llm_120b,1.0,0.995985,0.8,1.945645,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,rrf_120b,2.0,0.994769,0.6,1.963724,0
@@ -289,6 +321,7 @@ mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,llm_claude,1.0,0.995985,0
 mut_32,tomlkit/toml_file.py:38:30:CMP,CMP,== -> !=,5,7,rrf_claude,2.0,0.995012,0.6,9.279695,0
 mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,original,318.0,0.613747,0.0,0.76734,0
 mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,rule,4.0,0.995742,1.0,0.466191,0
+mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,additional,1.0,0.999392,1.0,0.775066,0
 mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,lexical,5.0,0.994526,1.0,0.462083,0
 mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,llm_120b,3.0,0.996959,1.0,1.930177,0
 mut_33,tomlkit/api.py:339:33:CONST_BOOL,CONST_BOOL,True -> False,1,7,rrf_120b,3.0,0.996959,1.0,1.921582,0

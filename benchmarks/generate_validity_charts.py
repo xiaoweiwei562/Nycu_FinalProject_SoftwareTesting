@@ -1,14 +1,21 @@
-"""Charts for the name-overlap control (Study 1) and the seeded-regression study (Study 2)."""
+"""Main figures shared by the report and the slides (drawn at slide size, so font sizes are real points).
+
+fig6  Study 1: position of the first failing test per case, as a coloured table
+fig7  Study 2: where the first failing test lands
+fig8  time until the first failure shows up
+fig9  opening example: 822 tests in the default order
+"""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import statistics
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+from matplotlib.patches import Rectangle
 
 plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -16,128 +23,179 @@ plt.rcParams["axes.unicode_minus"] = False
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "benchmarks" / "results"
 FIG = ROOT / "docs" / "figures"
-COLORS = {
-    "original": "#9CA3AF",
-    "rule": "#1B437A",
-    "lexical": "#B45309",
-    "llm_20b": "#475569",
-    "llm_120b": "#0F766E",
-    "llm_claude": "#7C3AED",
-    "rrf_120b": "#0E7490",
-    "rrf_20b": "#64748B",
-}
-LABELS = {
-    "original": "original",
-    "rule": "rule",
-    "lexical": "name overlap\n(no LLM)",
-    "llm_20b": "llm 20B",
-    "llm_120b": "llm 120B",
-    "llm_claude": "llm Claude\nSonnet 5.5",
-    "rrf_120b": "RRF\n(rule + 120B)",
-    "rrf_20b": "RRF\n(rule + 20B)",
+WIDTH_IN = 11.97  # usable width of a slide
+INK, SOFT, NAVY = "#111827", "#475569", "#1B437A"
+
+# The same names are used in the report, the slides and the live demo.
+NAMES = {
+    "original": "原本順序 (original)",
+    "rule": "看 coverage 排 (rule)",
+    "additional": "rule 加強版 (additional)",
+    "lexical": "只比對名稱 (lexical)",
+    "llm_20b": "LLM: gpt-oss-20b",
+    "llm_120b": "LLM: gpt-oss-120b",
+    "llm_claude": "LLM: Claude Sonnet 5.5",
 }
 
 
-def _style(ax) -> None:
-    ax.set_facecolor("#FFFFFF")
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#CBD5E1")
-    ax.tick_params(colors="#334155")
-    ax.grid(axis="y", linestyle="-", linewidth=0.6, color="#E2E8F0")
-    ax.set_axisbelow(True)
-
-
-def fig6_study1_name_overlap(summary: dict, out_path: Path) -> None:
-    rows = summary["study1_fix_commit_replay"]["cases"]
-    labels = ["#" + r["case_id"].split("_")[1] for r in rows]
-    x = np.arange(len(rows))
-    series = [("rule", "rule_rank", "rule (line overlap)"), ("lexical", "lexical_rank", "name overlap (no LLM)"),
-              ("llm_120b", "llm_rank", "llm (gpt-oss-120b)")]
-    if "claude_rank" in rows[0]:
-        series.append(("llm_claude", "claude_rank", "llm (Claude Sonnet 5.5)"))
-    w = 0.8 / len(series)
-    fig, ax = plt.subplots(figsize=(11.2, 4.2), dpi=300, facecolor="#FFFFFF")
-    for i, (key, col, label) in enumerate(series):
-        vals = [r[col] for r in rows]
-        offset = (i - (len(series) - 1) / 2) * w
-        bars = ax.bar(x + offset, vals, width=w, color=COLORS[key], label=label)
-        for bar, val in zip(bars, vals):
-            ax.text(bar.get_x() + bar.get_width() / 2, val * 1.12, f"{val:.0f}", ha="center", va="bottom",
-                    fontsize=6.2, color=COLORS[key])
-    for i, r in enumerate(rows):
-        if r["candidate_count"] == 0:
-            ax.text(i, r["rule_rank"] * 1.9, "0 candidates:\nall fall back to\noriginal order", ha="center",
-                    va="bottom", fontsize=6.5, color="#64748B")
-    ax.set_yscale("log")
-    ax.set_ylim(0.8, 4000)
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.set_ylabel("First-Fail Rank (log scale, lower is better)", color="#334155")
-    ax.set_title("Study 1 (fix-commit replay): first-fail rank per case", fontsize=12.5, color="#111827", pad=26)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, fontsize=9)
-    _style(ax)
-    fig.tight_layout()
-    fig.savefig(out_path, facecolor="#FFFFFF")
+def _save(fig, name: str) -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / name, dpi=220, facecolor="#FFFFFF")
     plt.close(fig)
 
 
-def fig7_study2_seeded(summary: dict, mutation: dict, out_path: Path) -> None:
-    s2 = summary["study2_seeded_regressions"]
-    strategies = [s for s in ("original", "rule", "lexical", "llm_20b", "llm_120b", "llm_claude", "rrf_120b") if s in s2["per_strategy"]]
-    n = s2["num_cases"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.6), dpi=300, facecolor="#FFFFFF",
-                                   gridspec_kw={"width_ratios": [1.0, 1.0]})
+def _canvas(height_in: float):
+    fig = plt.figure(figsize=(WIDTH_IN, height_in), facecolor="#FFFFFF")
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.axis("off")
+    return fig, ax
 
-    means = [s2["per_strategy"][s]["mean_apfd"] for s in strategies]
-    bars = ax1.bar(range(len(strategies)), means, width=0.62, color=[COLORS[s] for s in strategies])
-    for bar, val in zip(bars, means):
-        ax1.text(bar.get_x() + bar.get_width() / 2, val + 0.012, f"{val:.4f}", ha="center", va="bottom",
-                 fontsize=9, color="#111827")
-    ax1.set_xticks(range(len(strategies)))
-    ax1.set_xticklabels([LABELS[s] for s in strategies], fontsize=9)
-    ax1.set_ylim(0, 1.12)
-    ax1.set_ylabel(f"Mean APFD (n={n} seeded regressions)", color="#334155")
-    ax1.set_title("(a) Mean APFD across strategies", fontsize=11.5, color="#111827")
-    _style(ax1)
 
-    shown = [s for s in strategies if s != "original"]
-    first = [sum(1 for c in mutation["cases"] if c["strategies"][s]["summary"]["first_fail_rank"]["median"] == 1)
-             for s in shown]
-    top5 = [sum(1 for c in mutation["cases"] if 1 < c["strategies"][s]["summary"]["first_fail_rank"]["median"] <= 5)
-            for s in shown]
-    later = [n - a - b for a, b in zip(first, top5)]
-    xs = np.arange(len(shown))
-    ax2.bar(xs, first, width=0.62, color="#1B437A", label="first failure at rank 1")
-    ax2.bar(xs, top5, width=0.62, bottom=first, color="#93B4DB", label="rank 2-5")
-    ax2.bar(xs, later, width=0.62, bottom=[a + b for a, b in zip(first, top5)], color="#E2E8F0", label="rank > 5")
-    for i, (a, b, c) in enumerate(zip(first, top5, later)):
-        ax2.text(i, a / 2, str(a), ha="center", va="center", fontsize=10, color="#FFFFFF", fontweight="bold")
-        if b:
-            ax2.text(i, a + b / 2, str(b), ha="center", va="center", fontsize=9, color="#111827")
-        if c:
-            ax2.text(i, a + b + c / 2, str(c), ha="center", va="center", fontsize=9, color="#475569")
-    ax2.set_xticks(xs)
-    ax2.set_xticklabels([LABELS[s] for s in shown], fontsize=9)
-    ax2.set_ylim(0, n * 1.0)
-    ax2.set_ylabel("Number of seeded regressions", color="#334155")
-    ax2.set_title("(b) Where the first failing test lands", fontsize=11.5, color="#111827", pad=24)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=8.8)
-    _style(ax2)
+def _rank_colours(rank: float) -> tuple[str, str]:
+    """Background and text colour: the darker the green, the earlier the failure is found."""
+    if rank == 1:
+        return "#15803D", "#FFFFFF"
+    if rank <= 5:
+        return "#BBE5C8", INK
+    if rank <= 50:
+        return "#FDECC0", INK
+    return "#F8D3CB", INK
 
-    fig.tight_layout()
-    fig.savefig(out_path, facecolor="#FFFFFF")
-    plt.close(fig)
+
+def fig6_study1_ranks(main_cases: list[dict], validity: dict) -> None:
+    rows = validity["study1_fix_commit_replay"]["cases"]
+    s1 = validity["study1_fix_commit_replay"]
+
+    def mean_apfd(key: str) -> float:
+        return statistics.mean(c["strategies"][key]["summary"]["apfd"]["median"] for c in main_cases)
+
+    table = [
+        ("original", [c["strategies"]["original"]["summary"]["first_fail_rank"]["median"] for c in main_cases], mean_apfd("original")),
+        ("rule", [r["rule_rank"] for r in rows], mean_apfd("rule")),
+        ("additional", [r["additional_rank"] for r in rows], s1["additional_mean_apfd"]),
+        ("lexical", [r["lexical_rank"] for r in rows], s1["lexical_mean_apfd"]),
+        ("llm_120b", [r["llm_rank"] for r in rows], mean_apfd("llm")),
+        ("llm_claude", [r["claude_rank"] for r in rows], s1["claude"]["mean_apfd"]),
+    ]
+    empty = [r["candidate_count"] == 0 for r in rows]
+
+    label_w, cell_w, last_w, head_h, row_h, foot_h = 206, 45, 116, 44, 32, 24
+    width = label_w + cell_w * len(rows) + last_w
+    height = head_h + row_h * len(table) + foot_h
+    fig, ax = _canvas(WIDTH_IN * height / width)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.text(8, head_h / 2, "第一個失敗的測試\n排在第幾個", va="center", fontsize=12.5, color=SOFT, linespacing=1.25)
+    for i, row in enumerate(rows):
+        ax.text(label_w + cell_w * (i + 0.5), head_h / 2, "#" + row["case_id"].split("_")[1], ha="center", va="center",
+                fontsize=13, color=SOFT)
+    ax.text(width - last_w / 2, head_h / 2, "平均分數\n(APFD)", ha="center", va="center", fontsize=12.5, color=SOFT, linespacing=1.25)
+    for y_idx, (key, ranks, apfd) in enumerate(table):
+        top = head_h + row_h * y_idx
+        ax.text(8, top + row_h / 2, NAMES[key], va="center", fontsize=13.5, color=INK, fontweight="bold")
+        for i, rank in enumerate(ranks):
+            back, ink = ("#E5E7EB", SOFT) if empty[i] else _rank_colours(rank)
+            ax.add_patch(Rectangle((label_w + cell_w * i + 1.5, top + 1.5), cell_w - 3, row_h - 3, color=back, lw=0))
+            ax.text(label_w + cell_w * (i + 0.5), top + row_h / 2, f"{rank:.0f}", ha="center", va="center", fontsize=14, color=ink)
+        ax.text(width - last_w / 2, top + row_h / 2, f"{apfd:.2f}", ha="center", va="center", fontsize=16, color=NAVY, fontweight="bold")
+    legend_y = height - foot_h / 2
+    x = 8.0
+    for back, text in (("#15803D", "第 1 個"), ("#BBE5C8", "第 2 到 5 個"), ("#FDECC0", "第 6 到 50 個"), ("#F8D3CB", "第 51 個以後"),
+                       ("#E5E7EB", "#07 沒有測試跑過改到的那一行，全部照原本順序")):
+        ax.add_patch(Rectangle((x, legend_y - 7), 14, 14, color=back, lw=0))
+        ax.text(x + 19, legend_y, text, va="center", fontsize=11.5, color=SOFT)
+        x += 34 + 11.6 * len(text)
+    _save(fig, "fig6_study1_ranks.png")
+
+
+def fig7_study2_positions(mutation: dict, validity: dict) -> None:
+    per = validity["study2_seeded_regressions"]["per_strategy"]
+    cases = mutation["cases"]
+    n = len(cases)
+    label_w, bar_w, last_w, head_h, row_h = 206, 560, 116, 44, 30
+    width, height = label_w + bar_w + last_w, head_h + row_h * len(NAMES) + 4
+    fig, ax = _canvas(WIDTH_IN * height / width)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.text(8, head_h / 2, f"{n} 個改壞的案例\n第幾個測試才發現", va="center", fontsize=12.5, color=SOFT, linespacing=1.25)
+    segments = (("第 1 個就發現", NAVY, "#FFFFFF"), ("第 2 到 5 個", "#93B4DB", INK), ("第 6 個以後", "#E2E8F0", SOFT))
+    x = label_w + 4.0
+    for text, back, _ in segments:
+        ax.add_patch(Rectangle((x, head_h / 2 - 7), 14, 14, color=back, lw=0))
+        ax.text(x + 20, head_h / 2, text, va="center", fontsize=12.5, color=SOFT)
+        x += 150
+    ax.text(width - last_w / 2, head_h / 2, "平均分數\n(APFD)", ha="center", va="center", fontsize=12.5, color=SOFT, linespacing=1.25)
+    for y_idx, key in enumerate(NAMES):
+        ranks = [c["strategies"][key]["summary"]["first_fail_rank"]["median"] for c in cases]
+        first = sum(r == 1 for r in ranks)
+        near = sum(1 < r <= 5 for r in ranks)
+        top = head_h + row_h * y_idx
+        ax.text(8, top + row_h / 2, NAMES[key], va="center", fontsize=13.5, color=INK, fontweight="bold")
+        left = float(label_w)
+        for count, (_, back, ink) in zip((first, near, n - first - near), segments):
+            size = bar_w * count / n
+            ax.add_patch(Rectangle((left, top + 3.5), max(size - 1.5, 0), row_h - 7, color=back, lw=0))
+            if count:
+                ax.text(left + size / 2, top + row_h / 2, str(count), ha="center", va="center", fontsize=14, color=ink, fontweight="bold")
+            left += size
+        ax.text(width - last_w / 2, top + row_h / 2, f"{per[key]['mean_apfd']:.3f}", ha="center", va="center", fontsize=15.5,
+                color=NAVY, fontweight="bold")
+    _save(fig, "fig7_study2_positions.png")
+
+
+def fig8_wait_time(main_cases: list[dict]) -> None:
+    def median_time(key: str) -> float:
+        return statistics.median(c["strategies"][key]["summary"]["time_to_first_failure_sec"]["median"] for c in main_cases)
+
+    rows = [("original", median_time("original"), "#9CA3AF"), ("rule", median_time("rule"), NAVY), ("llm_120b", median_time("llm"), "#B45309")]
+    label_w, bar_w, head_h, row_h = 206, 560, 34, 40
+    width, height = label_w + bar_w + 116, head_h + row_h * len(rows) + 4
+    fig, ax = _canvas(WIDTH_IN * height / width)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.text(8, head_h / 2, "從開始到看到第一個失敗，要等幾秒 (12 個案例的中位數)", va="center", fontsize=13, color=SOFT)
+    longest = max(value for _, value, _ in rows)
+    for y_idx, (key, value, colour) in enumerate(rows):
+        top = head_h + row_h * y_idx
+        ax.text(8, top + row_h / 2, NAMES[key], va="center", fontsize=14, color=INK, fontweight="bold")
+        size = bar_w * value / longest
+        ax.add_patch(Rectangle((label_w, top + 6), size, row_h - 12, color=colour, lw=0))
+        note = "   幾乎都在等 LLM 回答" if key == "llm_120b" else ""
+        if note:
+            ax.text(label_w + size / 2, top + row_h / 2, note.strip(), ha="center", va="center", fontsize=14, color="#FFFFFF", fontweight="bold")
+        ax.text(label_w + size + 8, top + row_h / 2, f"{value:.2f} 秒", va="center", fontsize=16, color=colour, fontweight="bold")
+    _save(fig, "fig8_wait_time.png")
+
+
+def fig9_default_order(mutation: dict) -> None:
+    case = next(c for c in mutation["cases"] if c["case_id"] == "mut_06")
+    total = case["total_tests"]
+    rank = case["strategies"]["original"]["summary"]["first_fail_rank"]["median"]
+    width, height = 862.0, 96.0
+    fig, ax = _canvas(WIDTH_IN * height / width)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    left, right, top, bar_h = 8.0, width - 8.0, 40.0, 26.0
+    hit = left + (right - left) * rank / total
+    ax.add_patch(Rectangle((left, top), hit - left, bar_h, color="#CBD5E1", lw=0))
+    ax.add_patch(Rectangle((hit, top), right - hit, bar_h, color="#F1F5F9", lw=0))
+    ax.add_patch(Rectangle((hit - 3, top - 7), 6, bar_h + 14, color="#B91C1C", lw=0))
+    ax.text((left + hit) / 2, top + bar_h / 2, f"前面 {rank - 1:.0f} 個測試全部通過，看起來一切正常", ha="center", va="center", fontsize=14, color=INK)
+    ax.text(right, 14, f"第 {rank:.0f} 個才發現程式壞了", ha="right", va="center", fontsize=16, color="#B91C1C", fontweight="bold")
+    ax.text(left, top + bar_h + 16, "第 1 個", ha="left", va="center", fontsize=12, color=SOFT)
+    ax.text(right, top + bar_h + 16, f"第 {total} 個", ha="right", va="center", fontsize=12, color=SOFT)
+    _save(fig, "fig9_default_order.png")
 
 
 def main() -> int:
-    summary = json.loads((RES / "validity_summary.json").read_text(encoding="utf-8"))
+    validity = json.loads((RES / "validity_summary.json").read_text(encoding="utf-8"))
     mutation = json.loads((RES / "mutation" / "mutation_summary.json").read_text(encoding="utf-8"))
-    FIG.mkdir(parents=True, exist_ok=True)
-    fig6_study1_name_overlap(summary, FIG / "fig6_study1_name_overlap.png")
-    fig7_study2_seeded(summary, mutation, FIG / "fig7_study2_seeded.png")
-    print(f"Saved fig6 and fig7 to {FIG}")
+    main_cases = json.loads((RES / "original_rule_llm_summary.json").read_text(encoding="utf-8"))["cases"]
+    fig6_study1_ranks(main_cases, validity)
+    fig7_study2_positions(mutation, validity)
+    fig8_wait_time(main_cases)
+    fig9_default_order(mutation)
+    print(f"Saved fig6 to fig9 to {FIG}")
     return 0
 
 

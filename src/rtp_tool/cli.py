@@ -11,6 +11,7 @@ import shlex
 import sys
 import time
 
+from .additional_prioritizer import prioritize_by_additional
 from .coverage_mapper import CoverageMap, build_coverage_map, current_commit
 from .diff_parser import get_git_diff, parse_unified_diff
 from .hybrid_prioritizer import prioritize_by_rrf
@@ -127,6 +128,10 @@ def _prioritize_once(
         overhead = diff_sec + rule_res.latency_sec
         return rule_res, overhead
 
+    if args.strategy == "additional":
+        add_res = prioritize_by_additional(rule_res, cov_map, all_tests)
+        return add_res, diff_sec + rule_res.latency_sec + add_res.latency_sec
+
     if args.strategy == "lexical":
         lex_res = prioritize_by_lexical(diff, rule_res, all_tests)
         return lex_res, diff_sec + rule_res.latency_sec + lex_res.latency_sec
@@ -227,7 +232,7 @@ def _add_common_prioritize_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--repo", required=True, help="Path to target git repository")
     parser.add_argument(
         "--strategy",
-        choices=["original", "rule", "lexical", "llm", "rrf"],
+        choices=["original", "rule", "additional", "lexical", "llm", "rrf"],
         default="rule",
         help="Prioritization strategy",
     )

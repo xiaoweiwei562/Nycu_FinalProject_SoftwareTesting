@@ -5,6 +5,7 @@
   "strategies": [
     "original",
     "rule",
+    "additional",
     "lexical",
     "llm_claude",
     "rrf_claude"
@@ -381,6 +382,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 1.033244,
+              "min": 1.033244,
+              "max": 1.033244
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.992498,
+              "min": 0.992498,
+              "max": 0.992498
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036301,
+              "min": 0.036301,
+              "max": 0.036301
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 12,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 1.033244,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.992498,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.016223,
+              "extra_overhead_sec": 0.036301
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -754,6 +807,58 @@
               "cost_usd": 0.0036902,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.851653,
+              "min": 0.851653,
+              "max": 0.851653
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.999392,
+              "min": 0.999392,
+              "max": 0.999392
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038885,
+              "min": 0.038885,
+              "max": 0.038885
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 1,
+              "candidate_count": 1,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.851653,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.999392,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.115296,
+              "extra_overhead_sec": 0.038885
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -1129,6 +1234,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.954983,
+              "min": 0.954983,
+              "max": 0.954983
+            },
+            "top5_fault_ratio": {
+              "median": 0.238095,
+              "min": 0.238095,
+              "max": 0.238095
+            },
+            "apfd": {
+              "median": 0.987226,
+              "min": 0.987226,
+              "max": 0.987226
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039418,
+              "min": 0.039418,
+              "max": 0.039418
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 21,
+              "candidate_count": 21,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.954983,
+              "top5_fault_ratio": 0.238095,
+              "apfd": 0.987226,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 5.235658,
+              "extra_overhead_sec": 0.039418
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -1502,6 +1659,58 @@
               "cost_usd": 0.0054521,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.808359,
+              "min": 0.808359,
+              "max": 0.808359
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.997364,
+              "min": 0.997364,
+              "max": 0.997364
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038279,
+              "min": 0.038279,
+              "max": 0.038279
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 5,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.808359,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.997364,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.665022,
+              "extra_overhead_sec": 0.038279
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -1877,6 +2086,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.870971,
+              "min": 0.870971,
+              "max": 0.870971
+            },
+            "top5_fault_ratio": {
+              "median": 0.073171,
+              "min": 0.073171,
+              "max": 0.073171
+            },
+            "apfd": {
+              "median": 0.909456,
+              "min": 0.909456,
+              "max": 0.909456
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.068868,
+              "min": 0.068868,
+              "max": 0.068868
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 41,
+              "candidate_count": 255,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.870971,
+              "top5_fault_ratio": 0.073171,
+              "apfd": 0.909456,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 7.302099,
+              "extra_overhead_sec": 0.068868
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -2250,6 +2511,58 @@
               "cost_usd": 0.0096819,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 3.0,
+              "min": 3.0,
+              "max": 3.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.878034,
+              "min": 0.878034,
+              "max": 0.878034
+            },
+            "top5_fault_ratio": {
+              "median": 0.4,
+              "min": 0.4,
+              "max": 0.4
+            },
+            "apfd": {
+              "median": 0.993796,
+              "min": 0.993796,
+              "max": 0.993796
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039407,
+              "min": 0.039407,
+              "max": 0.039407
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 5,
+              "candidate_count": 8,
+              "first_fail_rank": 3,
+              "time_to_first_failure_sec": 0.878034,
+              "top5_fault_ratio": 0.4,
+              "apfd": 0.993796,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.43005,
+              "extra_overhead_sec": 0.039407
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -2625,6 +2938,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.955844,
+              "min": 0.955844,
+              "max": 0.955844
+            },
+            "top5_fault_ratio": {
+              "median": 0.454545,
+              "min": 0.454545,
+              "max": 0.454545
+            },
+            "apfd": {
+              "median": 0.993309,
+              "min": 0.993309,
+              "max": 0.993309
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038774,
+              "min": 0.038774,
+              "max": 0.038774
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 11,
+              "candidate_count": 11,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.955844,
+              "top5_fault_ratio": 0.454545,
+              "apfd": 0.993309,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.101477,
+              "extra_overhead_sec": 0.038774
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -2998,6 +3363,58 @@
               "cost_usd": 0.0069438,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.87476,
+              "min": 0.87476,
+              "max": 0.87476
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.992498,
+              "min": 0.992498,
+              "max": 0.992498
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036959,
+              "min": 0.036959,
+              "max": 0.036959
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 27,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.87476,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.992498,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.550553,
+              "extra_overhead_sec": 0.036959
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -3373,6 +3790,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.849339,
+              "min": 0.849339,
+              "max": 0.849339
+            },
+            "top5_fault_ratio": {
+              "median": 0.454545,
+              "min": 0.454545,
+              "max": 0.454545
+            },
+            "apfd": {
+              "median": 0.993309,
+              "min": 0.993309,
+              "max": 0.993309
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039163,
+              "min": 0.039163,
+              "max": 0.039163
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 11,
+              "candidate_count": 11,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.849339,
+              "top5_fault_ratio": 0.454545,
+              "apfd": 0.993309,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.784041,
+              "extra_overhead_sec": 0.039163
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -3746,6 +4215,58 @@
               "cost_usd": 0.0072243,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.795268,
+              "min": 0.795268,
+              "max": 0.795268
+            },
+            "top5_fault_ratio": {
+              "median": 0.210526,
+              "min": 0.210526,
+              "max": 0.210526
+            },
+            "apfd": {
+              "median": 0.888622,
+              "min": 0.888622,
+              "max": 0.888622
+            },
+            "missed_failures_in_candidates": {
+              "median": 3.0,
+              "min": 3.0,
+              "max": 3.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036539,
+              "min": 0.036539,
+              "max": 0.036539
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 19,
+              "candidate_count": 17,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.795268,
+              "top5_fault_ratio": 0.210526,
+              "apfd": 0.888622,
+              "missed_failures_in_candidates": 3,
+              "total_wall_sec": 3.964834,
+              "extra_overhead_sec": 0.036539
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -4121,6 +4642,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.925001,
+              "min": 0.925001,
+              "max": 0.925001
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.997567,
+              "min": 0.997567,
+              "max": 0.997567
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039812,
+              "min": 0.039812,
+              "max": 0.039812
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 2,
+              "candidate_count": 3,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.925001,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.997567,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.654994,
+              "extra_overhead_sec": 0.039812
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -4494,6 +5067,58 @@
               "cost_usd": 0.0073935,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 10.0,
+              "min": 10.0,
+              "max": 10.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.958635,
+              "min": 0.958635,
+              "max": 0.958635
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.984793,
+              "min": 0.984793,
+              "max": 0.984793
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.055523,
+              "min": 0.055523,
+              "max": 0.055523
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 2,
+              "candidate_count": 110,
+              "first_fail_rank": 10,
+              "time_to_first_failure_sec": 0.958635,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.984793,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.561241,
+              "extra_overhead_sec": 0.055523
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -4869,6 +5494,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 5.0,
+              "min": 5.0,
+              "max": 5.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 1.05261,
+              "min": 1.05261,
+              "max": 1.05261
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.992498,
+              "min": 0.992498,
+              "max": 0.992498
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.037432,
+              "min": 0.037432,
+              "max": 0.037432
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 10,
+              "first_fail_rank": 5,
+              "time_to_first_failure_sec": 1.05261,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.992498,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.798267,
+              "extra_overhead_sec": 0.037432
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -5242,6 +5919,58 @@
               "cost_usd": 0.0109259,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.816217,
+              "min": 0.816217,
+              "max": 0.816217
+            },
+            "top5_fault_ratio": {
+              "median": 0.75,
+              "min": 0.75,
+              "max": 0.75
+            },
+            "apfd": {
+              "median": 0.995134,
+              "min": 0.995134,
+              "max": 0.995134
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036706,
+              "min": 0.036706,
+              "max": 0.036706
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 4,
+              "candidate_count": 7,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.816217,
+              "top5_fault_ratio": 0.75,
+              "apfd": 0.995134,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.381966,
+              "extra_overhead_sec": 0.036706
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -5617,6 +6346,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.773319,
+              "min": 0.773319,
+              "max": 0.773319
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.989335,
+              "min": 0.989335,
+              "max": 0.989335
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.044169,
+              "min": 0.044169,
+              "max": 0.044169
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 15,
+              "candidate_count": 108,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.773319,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.989335,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.478939,
+              "extra_overhead_sec": 0.044169
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -5990,6 +6771,58 @@
               "cost_usd": 0.0107833,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.783671,
+              "min": 0.783671,
+              "max": 0.783671
+            },
+            "top5_fault_ratio": {
+              "median": 0.190476,
+              "min": 0.190476,
+              "max": 0.190476
+            },
+            "apfd": {
+              "median": 0.982476,
+              "min": 0.982476,
+              "max": 0.982476
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036963,
+              "min": 0.036963,
+              "max": 0.036963
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 21,
+              "candidate_count": 29,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.783671,
+              "top5_fault_ratio": 0.190476,
+              "apfd": 0.982476,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.163941,
+              "extra_overhead_sec": 0.036963
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -6365,6 +7198,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.789117,
+              "min": 0.789117,
+              "max": 0.789117
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.991079,
+              "min": 0.991079,
+              "max": 0.991079
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036783,
+              "min": 0.036783,
+              "max": 0.036783
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 6,
+              "candidate_count": 15,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.789117,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.991079,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.035776,
+              "extra_overhead_sec": 0.036783
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -6738,6 +7623,58 @@
               "cost_usd": 0.0096219,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.744495,
+              "min": 0.744495,
+              "max": 0.744495
+            },
+            "top5_fault_ratio": {
+              "median": 0.75,
+              "min": 0.75,
+              "max": 0.75
+            },
+            "apfd": {
+              "median": 0.996046,
+              "min": 0.996046,
+              "max": 0.996046
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039921,
+              "min": 0.039921,
+              "max": 0.039921
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 4,
+              "candidate_count": 6,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.744495,
+              "top5_fault_ratio": 0.75,
+              "apfd": 0.996046,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.881138,
+              "extra_overhead_sec": 0.039921
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -7113,6 +8050,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.815992,
+              "min": 0.815992,
+              "max": 0.815992
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.990876,
+              "min": 0.990876,
+              "max": 0.990876
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038111,
+              "min": 0.038111,
+              "max": 0.038111
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 15,
+              "candidate_count": 15,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.815992,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.990876,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.659661,
+              "extra_overhead_sec": 0.038111
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -7486,6 +8475,58 @@
               "cost_usd": 0.0,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 183.0,
+              "min": 183.0,
+              "max": 183.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.996554,
+              "min": 0.996554,
+              "max": 0.996554
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.559093,
+              "min": 0.559093,
+              "max": 0.559093
+            },
+            "missed_failures_in_candidates": {
+              "median": 27.0,
+              "min": 27.0,
+              "max": 27.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.03868,
+              "min": 0.03868,
+              "max": 0.03868
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 27,
+              "candidate_count": 0,
+              "first_fail_rank": 183,
+              "time_to_first_failure_sec": 0.996554,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.559093,
+              "missed_failures_in_candidates": 27,
+              "total_wall_sec": 3.430296,
+              "extra_overhead_sec": 0.03868
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -7861,6 +8902,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.845329,
+              "min": 0.845329,
+              "max": 0.845329
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.996959,
+              "min": 0.996959,
+              "max": 0.996959
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.041714,
+              "min": 0.041714,
+              "max": 0.041714
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 5,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.845329,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.996959,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.229886,
+              "extra_overhead_sec": 0.041714
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -8234,6 +9327,58 @@
               "cost_usd": 0.0126707,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.802561,
+              "min": 0.802561,
+              "max": 0.802561
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.997567,
+              "min": 0.997567,
+              "max": 0.997567
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.041889,
+              "min": 0.041889,
+              "max": 0.041889
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 2,
+              "candidate_count": 3,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.802561,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.997567,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.74136,
+              "extra_overhead_sec": 0.041889
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -8609,6 +9754,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 1.336603,
+              "min": 1.336603,
+              "max": 1.336603
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.986415,
+              "min": 0.986415,
+              "max": 0.986415
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.043861,
+              "min": 0.043861,
+              "max": 0.043861
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 6,
+              "candidate_count": 26,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 1.336603,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.986415,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.39766,
+              "extra_overhead_sec": 0.043861
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -8982,6 +10179,58 @@
               "cost_usd": 0.006895,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.872522,
+              "min": 0.872522,
+              "max": 0.872522
+            },
+            "top5_fault_ratio": {
+              "median": 0.16129,
+              "min": 0.16129,
+              "max": 0.16129
+            },
+            "apfd": {
+              "median": 0.981144,
+              "min": 0.981144,
+              "max": 0.981144
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.040665,
+              "min": 0.040665,
+              "max": 0.040665
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 31,
+              "candidate_count": 31,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.872522,
+              "top5_fault_ratio": 0.16129,
+              "apfd": 0.981144,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.787934,
+              "extra_overhead_sec": 0.040665
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -9357,6 +10606,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.993114,
+              "min": 0.993114,
+              "max": 0.993114
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.990876,
+              "min": 0.990876,
+              "max": 0.990876
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.040224,
+              "min": 0.040224,
+              "max": 0.040224
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 15,
+              "candidate_count": 15,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.993114,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.990876,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.459921,
+              "extra_overhead_sec": 0.040224
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -9730,6 +11031,58 @@
               "cost_usd": 0.0072641,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.858748,
+              "min": 0.858748,
+              "max": 0.858748
+            },
+            "top5_fault_ratio": {
+              "median": 0.125,
+              "min": 0.125,
+              "max": 0.125
+            },
+            "apfd": {
+              "median": 0.978406,
+              "min": 0.978406,
+              "max": 0.978406
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.043504,
+              "min": 0.043504,
+              "max": 0.043504
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 24,
+              "candidate_count": 47,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.858748,
+              "top5_fault_ratio": 0.125,
+              "apfd": 0.978406,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 4.377845,
+              "extra_overhead_sec": 0.043504
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -10105,6 +11458,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 5.0,
+              "min": 5.0,
+              "max": 5.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.764269,
+              "min": 0.764269,
+              "max": 0.764269
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.994526,
+              "min": 0.994526,
+              "max": 0.994526
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.040216,
+              "min": 0.040216,
+              "max": 0.040216
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 1,
+              "candidate_count": 7,
+              "first_fail_rank": 5,
+              "time_to_first_failure_sec": 0.764269,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.994526,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.022518,
+              "extra_overhead_sec": 0.040216
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -10478,6 +11883,58 @@
               "cost_usd": 0.0052989,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.776494,
+              "min": 0.776494,
+              "max": 0.776494
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.996655,
+              "min": 0.996655,
+              "max": 0.996655
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.042612,
+              "min": 0.042612,
+              "max": 0.042612
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 4,
+              "candidate_count": 5,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.776494,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.996655,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.131442,
+              "extra_overhead_sec": 0.042612
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -10853,6 +12310,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.750619,
+              "min": 0.750619,
+              "max": 0.750619
+            },
+            "top5_fault_ratio": {
+              "median": 0.833333,
+              "min": 0.833333,
+              "max": 0.833333
+            },
+            "apfd": {
+              "median": 0.99635,
+              "min": 0.99635,
+              "max": 0.99635
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.040579,
+              "min": 0.040579,
+              "max": 0.040579
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 6,
+              "candidate_count": 6,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.750619,
+              "top5_fault_ratio": 0.833333,
+              "apfd": 0.99635,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.920316,
+              "extra_overhead_sec": 0.040579
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -11226,6 +12735,58 @@
               "cost_usd": 0.0101616,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 4.0,
+              "min": 4.0,
+              "max": 4.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.760369,
+              "min": 0.760369,
+              "max": 0.760369
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.992903,
+              "min": 0.992903,
+              "max": 0.992903
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038646,
+              "min": 0.038646,
+              "max": 0.038646
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 11,
+              "first_fail_rank": 4,
+              "time_to_first_failure_sec": 0.760369,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.992903,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.88276,
+              "extra_overhead_sec": 0.038646
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -11601,6 +13162,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.73192,
+              "min": 0.73192,
+              "max": 0.73192
+            },
+            "top5_fault_ratio": {
+              "median": 0.333333,
+              "min": 0.333333,
+              "max": 0.333333
+            },
+            "apfd": {
+              "median": 0.986415,
+              "min": 0.986415,
+              "max": 0.986415
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.040977,
+              "min": 0.040977,
+              "max": 0.040977
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 3,
+              "candidate_count": 46,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.73192,
+              "top5_fault_ratio": 0.333333,
+              "apfd": 0.986415,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.869437,
+              "extra_overhead_sec": 0.040977
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -11974,6 +13587,58 @@
               "cost_usd": 0.0122626,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.753726,
+              "min": 0.753726,
+              "max": 0.753726
+            },
+            "top5_fault_ratio": {
+              "median": 0.8,
+              "min": 0.8,
+              "max": 0.8
+            },
+            "apfd": {
+              "median": 0.995499,
+              "min": 0.995499,
+              "max": 0.995499
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036721,
+              "min": 0.036721,
+              "max": 0.036721
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 5,
+              "candidate_count": 7,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.753726,
+              "top5_fault_ratio": 0.8,
+              "apfd": 0.995499,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.823521,
+              "extra_overhead_sec": 0.036721
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -12349,6 +14014,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.775066,
+              "min": 0.775066,
+              "max": 0.775066
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.999392,
+              "min": 0.999392,
+              "max": 0.999392
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038315,
+              "min": 0.038315,
+              "max": 0.038315
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 1,
+              "candidate_count": 7,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.775066,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.999392,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.828636,
+              "extra_overhead_sec": 0.038315
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -12722,6 +14439,58 @@
               "cost_usd": 0.0068835,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 2.0,
+              "min": 2.0,
+              "max": 2.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.794031,
+              "min": 0.794031,
+              "max": 0.794031
+            },
+            "top5_fault_ratio": {
+              "median": 0.2,
+              "min": 0.2,
+              "max": 0.2
+            },
+            "apfd": {
+              "median": 0.991363,
+              "min": 0.991363,
+              "max": 0.991363
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.038305,
+              "min": 0.038305,
+              "max": 0.038305
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 5,
+              "candidate_count": 17,
+              "first_fail_rank": 2,
+              "time_to_first_failure_sec": 0.794031,
+              "top5_fault_ratio": 0.2,
+              "apfd": 0.991363,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.949455,
+              "extra_overhead_sec": 0.038305
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -13097,6 +14866,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.661865,
+              "min": 0.661865,
+              "max": 0.661865
+            },
+            "top5_fault_ratio": {
+              "median": 0.133333,
+              "min": 0.133333,
+              "max": 0.133333
+            },
+            "apfd": {
+              "median": 0.977413,
+              "min": 0.977413,
+              "max": 0.977413
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039802,
+              "min": 0.039802,
+              "max": 0.039802
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 30,
+              "candidate_count": 39,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.661865,
+              "top5_fault_ratio": 0.133333,
+              "apfd": 0.977413,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 3.085683,
+              "extra_overhead_sec": 0.039802
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -13470,6 +15291,58 @@
               "cost_usd": 0.0067093,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 9.0,
+              "min": 9.0,
+              "max": 9.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.658503,
+              "min": 0.658503,
+              "max": 0.658503
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.986618,
+              "min": 0.986618,
+              "max": 0.986618
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.03751,
+              "min": 0.03751,
+              "max": 0.03751
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 2,
+              "candidate_count": 14,
+              "first_fail_rank": 9,
+              "time_to_first_failure_sec": 0.658503,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.986618,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.480097,
+              "extra_overhead_sec": 0.03751
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -13845,6 +15718,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.616828,
+              "min": 0.616828,
+              "max": 0.616828
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.998783,
+              "min": 0.998783,
+              "max": 0.998783
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.035813,
+              "min": 0.035813,
+              "max": 0.035813
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 2,
+              "candidate_count": 2,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.616828,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.998783,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.568753,
+              "extra_overhead_sec": 0.035813
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -14218,6 +16143,58 @@
               "cost_usd": 0.0036662,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.706919,
+              "min": 0.706919,
+              "max": 0.706919
+            },
+            "top5_fault_ratio": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "apfd": {
+              "median": 0.999392,
+              "min": 0.999392,
+              "max": 0.999392
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.036844,
+              "min": 0.036844,
+              "max": 0.036844
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 1,
+              "candidate_count": 1,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.706919,
+              "top5_fault_ratio": 1.0,
+              "apfd": 0.999392,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.472607,
+              "extra_overhead_sec": 0.036844
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },
@@ -14593,6 +16570,58 @@
               "rate_limit_retries": 0
             }
           ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.596584,
+              "min": 0.596584,
+              "max": 0.596584
+            },
+            "top5_fault_ratio": {
+              "median": 0.714286,
+              "min": 0.714286,
+              "max": 0.714286
+            },
+            "apfd": {
+              "median": 0.995395,
+              "min": 0.995395,
+              "max": 0.995395
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.039462,
+              "min": 0.039462,
+              "max": 0.039462
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 7,
+              "candidate_count": 18,
+              "first_fail_rank": 1,
+              "time_to_first_failure_sec": 0.596584,
+              "top5_fault_ratio": 0.714286,
+              "apfd": 0.995395,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.520504,
+              "extra_overhead_sec": 0.039462
+            }
+          ],
+          "meta": [
+            {}
+          ]
         }
       },
       "failing_set_stable": true
@@ -14966,6 +16995,58 @@
               "cost_usd": 0.0098924,
               "rate_limit_retries": 0
             }
+          ]
+        },
+        "additional": {
+          "summary": {
+            "num_runs": 1,
+            "first_fail_rank": {
+              "median": 7.0,
+              "min": 7.0,
+              "max": 7.0
+            },
+            "time_to_first_failure_sec": {
+              "median": 0.591784,
+              "min": 0.591784,
+              "max": 0.591784
+            },
+            "top5_fault_ratio": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "apfd": {
+              "median": 0.963382,
+              "min": 0.963382,
+              "max": 0.963382
+            },
+            "missed_failures_in_candidates": {
+              "median": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "extra_overhead_sec": {
+              "median": 0.042734,
+              "min": 0.042734,
+              "max": 0.042734
+            }
+          },
+          "runs": [
+            {
+              "total_tests": 822,
+              "total_failures": 5,
+              "candidate_count": 140,
+              "first_fail_rank": 7,
+              "time_to_first_failure_sec": 0.591784,
+              "top5_fault_ratio": 0.0,
+              "apfd": 0.963382,
+              "missed_failures_in_candidates": 0,
+              "total_wall_sec": 2.482853,
+              "extra_overhead_sec": 0.042734
+            }
+          ],
+          "meta": [
+            {}
           ]
         }
       },

@@ -17,6 +17,7 @@ import sys
 import time
 import unicodedata
 
+from rtp_tool.additional_prioritizer import prioritize_by_additional
 from rtp_tool.coverage_mapper import build_coverage_map
 from rtp_tool.diff_parser import get_git_diff, parse_unified_diff
 from rtp_tool.lexical_prioritizer import prioritize_by_lexical
@@ -50,8 +51,9 @@ def pad(text: str, width: int) -> str:
 
 
 def short_id(nodeid: str) -> str:
-    """Part of the nodeid from ``tests/`` on, so ids match wherever the clone lives."""
-    return "tests/" + nodeid.replace("\\", "/").rsplit("tests/", 1)[-1]
+    """Nodeid without the folders above ``tests/``, so ids match wherever the clone lives."""
+    path, _, name = nodeid.partition("::")
+    return "tests/" + path.rsplit("tests/", 1)[-1] + "::" + name
 
 
 def read_source(path: Path) -> str:
@@ -71,7 +73,7 @@ def load_case() -> tuple[Mutant, dict[str, float]]:
     fields = ("rel_file", "lineno", "col", "end_col", "operator", "original", "replacement")
     summary = json.loads((RESULTS / "mutation_summary.json").read_text(encoding="utf-8"))
     stored = next(c for c in summary["cases"] if c["case_id"] == CASE_ID)["strategies"]
-    names = {"original": "original", "rule": "rule", "lexical": "lexical", "claude": "llm_claude"}
+    names = {"original": "original", "rule": "rule", "additional": "additional", "lexical": "lexical", "claude": "llm_claude"}
     ranks = {key: stored[name]["summary"]["first_fail_rank"]["median"] for key, name in names.items()}
     return Mutant(**{f: case[f] for f in fields}), ranks
 
@@ -114,6 +116,7 @@ def run_demo(ask_claude: bool) -> int:
         diff = parse_unified_diff(get_git_diff(REPO, pathspecs=["tomlkit/"]))
         all_tests = collect_tests(REPO, pytest_args=PYTEST_ARGS)
         rule = prioritize_by_rule(diff, cov_map, all_tests)
+        additional = prioritize_by_additional(rule, cov_map, all_tests)
         lexical = prioritize_by_lexical(diff, rule, all_tests)
         print(f"\n[3/4] 工具找出跑過這一行的測試: {len(all_tests)} 個裡面有 {len(rule.candidates)} 個")
         print("      接著用不同排法各跑一次完整測試 ...", flush=True)
@@ -121,7 +124,8 @@ def run_demo(ask_claude: bool) -> int:
         plan = [
             ("original", "原本順序 (original)", all_tests, []),
             ("rule", "看 coverage 排 (rule)", rule.ordered_tests, rule.candidates),
-            ("lexical", "只比對測試名稱 (lexical)", lexical.ordered_tests, lexical.candidates),
+            ("additional", "rule 加強版 (additional)", additional.ordered_tests, additional.candidates),
+            ("lexical", "只比對名稱 (lexical)", lexical.ordered_tests, lexical.candidates),
         ]
         label, order, note = _claude_step(ask_claude, diff, rule, all_tests)
         plan.append(("claude", label, order, rule.candidates))
@@ -151,7 +155,7 @@ def run_demo(ask_claude: bool) -> int:
     if same:
         print(f"      名次跟書面報告 Study 2 的 {CASE_ID} 一致，TOMLKit 的程式已經還原")
     else:
-        expected = "、".join(f"{key} {stored_ranks[key]:g}" for key in ("original", "rule", "lexical", "claude"))
+        expected = "、".join(f"{key} {stored_ranks[key]:g}" for key in stored_ranks)
         print(f"      注意: 跟報告的紀錄不同 (報告是 {expected})，TOMLKit 的程式已經還原")
     print(f"{LINE}\n")
     return 0 if same else 1

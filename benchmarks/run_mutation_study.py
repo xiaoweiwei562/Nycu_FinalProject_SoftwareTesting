@@ -5,6 +5,7 @@ Stages (run in this order):
   prepare   build one coverage map, then store diff + rule + lexical order per mutant
   llm       call one LLM model per mutant (repeatable for several models, resumable)
   execute   run every ordering with pytest and write the summary JSON / CSV
+  baseline  run the additional-coverage baseline and add it to the summaries written by execute
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import subprocess
 import threading
 import time
 
+from rtp_tool.additional_prioritizer import prioritize_by_additional
 from rtp_tool.coverage_mapper import build_coverage_map
 from rtp_tool.diff_parser import get_git_diff, parse_unified_diff
 from rtp_tool.hybrid_prioritizer import prioritize_by_rrf
@@ -322,6 +324,26 @@ def cmd_llm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _write_csv(payload: dict, path: Path) -> None:
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(
+            ["case_id", "mutant_id", "operator", "change", "total_failures", "candidate_count", "strategy",
+             "first_fail_rank_median", "apfd_median", "top5_ratio_median", "ttff_sec_median", "fallbacks"]
+        )
+        for entry in payload["cases"]:
+            for strat in payload["strategies"]:
+                s_data = entry["strategies"][strat]
+                summ = s_data["summary"]
+                writer.writerow(
+                    [entry["case_id"], entry["mutant_id"], entry["operator"],
+                     f"{entry['original']} -> {entry['replacement']}", entry["total_failures"],
+                     entry["candidate_count"], strat, summ["first_fail_rank"]["median"], summ["apfd"]["median"],
+                     summ["top5_fault_ratio"]["median"], summ["time_to_first_failure_sec"]["median"],
+                     sum(1 for m in s_data["meta"] if m.get("fallback_used"))]
+                )
+
+
 def cmd_execute(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     _require_clean(repo)
@@ -416,24 +438,49 @@ def cmd_execute(args: argparse.Namespace) -> int:
         "cases": results,
     }
     (OUT_DIR / f"{args.out_name}.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    with (OUT_DIR / f"{args.out_name}.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(
-            ["case_id", "mutant_id", "operator", "change", "total_failures", "candidate_count", "strategy",
-             "first_fail_rank_median", "apfd_median", "top5_ratio_median", "ttff_sec_median", "fallbacks"]
-        )
-        for entry in results:
-            for strat in strategies:
-                s_data = entry["strategies"][strat]
-                summ = s_data["summary"]
-                writer.writerow(
-                    [entry["case_id"], entry["mutant_id"], entry["operator"],
-                     f"{entry['original']} -> {entry['replacement']}", entry["total_failures"],
-                     entry["candidate_count"], strat, summ["first_fail_rank"]["median"], summ["apfd"]["median"],
-                     summ["top5_fault_ratio"]["median"], summ["time_to_first_failure_sec"]["median"],
-                     sum(1 for m in s_data["meta"] if m.get("fallback_used"))]
-                )
+    _write_csv(payload, OUT_DIR / f"{args.out_name}.csv")
     print(f"saved {OUT_DIR / (args.out_name + '.json')}", flush=True)
+    return 0
+
+
+def cmd_baseline(args: argparse.Namespace) -> int:
+    """Add the "additional" strategy to finished summaries without touching the other results.
+
+    It needs no LLM call. The run happens in another session than ``execute``, so
+    its times are not comparable with the other rows; ranks and APFD are.
+    """
+    repo = Path(args.repo).resolve()
+    _require_clean(repo)
+    _clear_pycache(repo)
+    data = _load_cases()
+    all_tests = json.loads((OUT_DIR / "all_tests.json").read_text(encoding="utf-8"))
+    cov_map = build_coverage_map(repo, source_dir=SOURCE_DIR, pytest_args=PYTEST_ARGS)
+    results: dict[str, dict] = {}
+    for case in data["cases"]:
+        cid = case["case_id"]
+        bundle = json.loads(_bundle_path(cid).read_text(encoding="utf-8"))
+        rule = _rule_result(bundle, all_tests)
+        ranked = prioritize_by_additional(rule, cov_map, all_tests)
+        bundle["additional_candidates"] = ranked.candidates
+        _bundle_path(cid).write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+        with _Applied(repo, _mutant_from(case)):
+            execution = run_ordered_tests(
+                repo, ranked.ordered_tests, pytest_args=PYTEST_ARGS,
+                extra_overhead_sec=bundle["diff_sec"] + bundle["rule_latency_sec"] + ranked.latency_sec,
+            )
+        metrics = compute_metrics(execution, rule.candidates)
+        results[cid] = {"summary": aggregate_runs([metrics]).to_dict(), "runs": [metrics.to_dict()], "meta": [{}]}
+        print(f"  {cid}: rank={metrics.first_fail_rank} apfd={metrics.apfd}", flush=True)
+    for name in args.summaries:
+        path = OUT_DIR / f"{name}.json"
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        if "additional" not in summary["strategies"]:
+            summary["strategies"].insert(summary["strategies"].index("rule") + 1, "additional")
+        for entry in summary["cases"]:
+            entry["strategies"]["additional"] = results[entry["case_id"]]
+        path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        _write_csv(summary, OUT_DIR / f"{name}.csv")
+        print(f"updated {path}", flush=True)
     return 0
 
 
@@ -475,6 +522,10 @@ def main() -> int:
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--out-name", default="mutation_summary", help="Base name of the summary JSON / CSV")
     p.set_defaults(func=cmd_execute)
+
+    p = sub.add_parser("baseline")
+    p.add_argument("--summaries", nargs="+", default=["mutation_summary", "mutation_summary_claude40"])
+    p.set_defaults(func=cmd_baseline)
 
     args = parser.parse_args()
     return args.func(args)

@@ -26,9 +26,9 @@
       "mutation_score": 0.6765
     },
     "mutation.py": {
-      "mutants": 72,
+      "mutants": 71,
       "killed": 70,
-      "mutation_score": 0.9722
+      "mutation_score": 0.9859
     }
   },
   "survivors": [
@@ -144,53 +144,53 @@
     },
     {
       "rel_file": "src/rtp_tool/lexical_prioritizer.py",
-      "lineno": 44,
+      "lineno": 46,
       "col": 49,
       "end_col": 52,
       "operator": "ARITH",
       "original": "-",
       "replacement": "+",
-      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:44:49:ARITH"
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:46:49:ARITH"
     },
     {
       "rel_file": "src/rtp_tool/lexical_prioritizer.py",
-      "lineno": 44,
+      "lineno": 46,
       "col": 56,
       "end_col": 57,
       "operator": "CONST_INT",
       "original": "6",
       "replacement": "7",
-      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:44:56:CONST_INT"
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:46:56:CONST_INT"
     },
     {
       "rel_file": "src/rtp_tool/lexical_prioritizer.py",
-      "lineno": 46,
+      "lineno": 48,
       "col": 55,
       "end_col": 59,
       "operator": "BOOL",
       "original": "or",
       "replacement": "and",
-      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:46:55:BOOL"
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:48:55:BOOL"
     },
     {
       "rel_file": "src/rtp_tool/lexical_prioritizer.py",
-      "lineno": 64,
+      "lineno": 66,
       "col": 45,
       "end_col": 48,
       "operator": "ARITH",
       "original": "-",
       "replacement": "+",
-      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:64:45:ARITH"
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:66:45:ARITH"
     },
     {
       "rel_file": "src/rtp_tool/lexical_prioritizer.py",
-      "lineno": 64,
+      "lineno": 66,
       "col": 52,
       "end_col": 53,
       "operator": "CONST_INT",
       "original": "6",
       "replacement": "7",
-      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:64:52:CONST_INT"
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:66:52:CONST_INT"
     },
     {
       "rel_file": "src/rtp_tool/hybrid_prioritizer.py",
@@ -504,26 +504,16 @@
     },
     {
       "rel_file": "src/rtp_tool/mutation.py",
-      "lineno": 110,
+      "lineno": 111,
       "col": 38,
       "end_col": 43,
       "operator": "BOOL",
       "original": "and",
       "replacement": "or",
-      "mutant_id": "src/rtp_tool/mutation.py:110:38:BOOL"
-    },
-    {
-      "rel_file": "src/rtp_tool/mutation.py",
-      "lineno": 126,
-      "col": 23,
-      "end_col": 24,
-      "operator": "CONST_INT",
-      "original": "1",
-      "replacement": "2",
-      "mutant_id": "src/rtp_tool/mutation.py:126:23:CONST_INT"
+      "mutant_id": "src/rtp_tool/mutation.py:111:38:BOOL"
     }
   ],
-  "total_mutants": 182,
+  "total_mutants": 181,
   "total_killed": 133,
-  "mutation_score": 0.7308
+  "mutation_score": 0.7348
 }

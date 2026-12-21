@@ -26,9 +26,11 @@ def prioritize_by_lexical(
 ) -> PrioritizationResult:
     """Rank candidates by name overlap with the diff, keeping rule order on ties.
 
-    This is the control group for the LLM strategy. It sees the same inputs
-    (git diff + candidate test names) but only does string matching, so any
-    gain the LLM shows over it cannot be explained by name matching alone.
+    This is the control group for the LLM strategy. It reads the changed lines
+    of the git diff and the candidate test names and only does string matching,
+    so a gain the LLM shows over it is not plain name matching. It ignores the
+    function name in the ``@@`` hunk header, which the LLM prompt does show;
+    benchmarks/analyze_validity.py reports a hunk-aware variant as a check.
     Falls back to the rule order when there are no candidates.
     """
     t0 = time.perf_counter()

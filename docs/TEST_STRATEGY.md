@@ -63,9 +63,10 @@ Group 29 / Category 4 (Testing Tool Development) / `rtp-tool`
 | 同分排序 | `score_A == score_B` | 保留原本收集順序 | `test_multiple_candidates_descending_overlap_and_stable_tiebreak` |
 | 候選超過上限 | `N = 151 > max_count` | 保留前一半 rule 順序，另一半依 diff 關鍵字補進來 | `test_select_prompt_candidates_promotes_lexical_matches` |
 | APFD 分母 | `n=0` 或 `m=0` | 回傳 `None`，不會除以零 | `test_compute_apfd_exact_formula` |
+| Top-5 邊界 | 失敗在第 `5` / `6` 名 | 第 5 名算進 Top-5，第 6 名不算 | `test_top5_ratio_is_not_symmetric_around_rank_five` |
 | `lexical` 候選數 | `0` / `1` | 退回 rule 順序 / 該測試留在第 1 個 | `test_bva_zero_candidates_falls_back_to_rule_order`、`test_bva_single_candidate_stays_first` |
-| mutant 來源 | 空字串 / 沒有可換的運算子 / 語法錯誤 | 回傳空清單 | `test_bva_empty_source_has_no_mutants` 等 3 個 |
-| mutant 行號 | 超出檔案行數 / 原文字對不上 | `ValueError` | `test_fault_apply_rejects_stale_or_out_of_range_mutant` |
+| mutant 來源 | 空字串 / 沒有可換的運算子 / 語法錯誤 / 第 `1` 行 | 回傳空清單 (前三種) / 第 1 行可以正常套用 | `test_bva_empty_source_has_no_mutants` 等 3 個、`test_not_without_space_is_skipped_and_first_line_can_be_mutated` |
+| mutant 行號 | 超出檔案行數 / 原文字對不上 | `ValueError`，不會改到別的地方 | `test_fault_apply_rejects_stale_or_out_of_range_mutant` |
 
 ## 5. Property-Based Testing (Hypothesis)
 
@@ -81,11 +82,11 @@ Group 29 / Category 4 (Testing Tool Development) / `rtp-tool`
 
 - 模擬過的錯誤包含: malformed JSON、unknown test name、out-of-range ID、empty list、`requests.Timeout`、`requests.ConnectionError`、missing API key、unsupported provider，以及 `claude_cli` 的 CLI 回報錯誤 (例如用量上限)、輸出不是 JSON、`subprocess.TimeoutExpired`、找不到執行檔 (`tests/test_claude_cli_provider.py`，用 stub 取代 `subprocess.run`，CI 不會真的啟動 CLI)
 - GitHub Actions 設定在 `.github/workflows/ci.yml`，每次 push / PR 到 `main` 會在 Ubuntu Python 3.12 跑 `coverage run --source=rtp_tool -m pytest -v` 跟 `coverage report -m --fail-under=85`
-- 目前結果: 90 passed, 0 failed，總 line coverage 95% (`rule_prioritizer.py` 100%, `lexical_prioritizer.py` 100%, `hybrid_prioritizer.py` 100%, `diff_parser.py` 100%, `metrics.py` 98%, `cli.py` 97%, `pytest_runner.py` 96%, `coverage_mapper.py` 95%, `mutation.py` 95%, `llm_prioritizer.py` 92%)
+- 目前結果: 94 passed, 0 failed，總 line coverage 95% (`rule_prioritizer.py` 100%, `lexical_prioritizer.py` 100%, `hybrid_prioritizer.py` 100%, `diff_parser.py` 100%, `metrics.py` 98%, `cli.py` 98%, `pytest_runner.py` 96%, `coverage_mapper.py` 95%, `mutation.py` 95%, `llm_prioritizer.py` 92%)
 
 ## 7. Mutation Testing (測工具自己的測試)
 
-line coverage 只代表那一行有被執行，不代表改壞了測試會發現。所以用 `rtp_tool.mutation` 對工具自己的 6 個核心模組產生 182 個單行 mutant，每個 mutant 跑對應的單元測試，測試還全過就算存活 (`benchmarks/self_mutation_score.py`，在暫存資料夾的副本上改，不動工作目錄)
+line coverage 只代表那一行有被執行，不代表改壞了測試會發現。所以用 `rtp_tool.mutation` 對工具自己的 6 個核心模組產生 181 個單行 mutant，每個 mutant 跑對應的單元測試，測試還全過就算存活 (`benchmarks/self_mutation_score.py`，在暫存資料夾的副本上改，不動工作目錄)。呼叫 LLM、跑 pytest 跟 CLI 的模組 (`llm_prioritizer.py`、`pytest_runner.py`、`coverage_mapper.py`、`cli.py`) 沒有納入
 
 | 模組 | Mutants | 補測試前 killed | 補測試後 killed |
 | :--- | :---: | :---: | :---: |
@@ -94,12 +95,12 @@ line coverage 只代表那一行有被執行，不代表改壞了測試會發現
 | `hybrid_prioritizer.py` | 20 | 8 (40%) | 18 (90%) |
 | `metrics.py` | 20 | 12 (60%) | 20 (100%) |
 | `diff_parser.py` | 34 | 23 (68%) | 31 (91%) |
-| `mutation.py` | 72 | 70 (97%) | 72 (100%) |
-| **TOTAL** | **182** | **133 (73.1%)** | **170 (93.4%)** |
+| `mutation.py` | 71 | 70 (99%) | 71 (100%) |
+| **TOTAL** | **181** | **133 (73.5%)** | **169 (93.4%)** |
 
-- 第一次的 mutation score 只有 73.1%，但這些模組的 line coverage 都在 94% 以上
+- 補測試前的 mutation score 只有 73.5%，但這些模組的 line coverage 都在 94% 以上
 - 存活的 mutant 裡有真的漏洞。`metrics.py` 把 Top-5 判斷的 `r <= 5` 改成 `r > 5`、把 missed failures 的 `not in` 改成 `in`，原本的測試都沒發現，因為測試資料的失敗剛好排在第 2 跟第 6 名，條件反過來算出來的數字一樣
 - `diff_parser.py` 處理新檔案 (`/dev/null`) 的分支、`get_git_diff()` 的 `base_ref` / `target_ref` 組合，原本也沒有單元測試直接檢查
 - 針對存活的 mutant 補了 11 個測試 (`tests/test_mutation_survivors.py`) 後是 93.4%
 - 剩下 12 個存活的 mutant 只改到計時數字四捨五入的位數 (`round(..., 6)` 改成 `7`)、顯示用的字數上限、沒有對應 hunk 時的預設值，呼叫端觀察不到差別
-- 重現方式: `python benchmarks/self_mutation_score.py --baseline` (補測試前) 跟 `python benchmarks/self_mutation_score.py` (補測試後)
+- 「補測試前」的定義是不跑 `tests/test_mutation_survivors.py`。重現方式: `python benchmarks/self_mutation_score.py --baseline` (補測試前) 跟 `python benchmarks/self_mutation_score.py` (補測試後)

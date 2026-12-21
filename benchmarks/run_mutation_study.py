@@ -251,8 +251,8 @@ def _rule_result(bundle: dict, all_tests: list[str]) -> PrioritizationResult:
 
 
 def _is_quota_event(reason: str) -> bool:
-    """429 from an HTTP API, or any CLI-level error, is about the account, not the model's answer."""
-    return "429" in reason or reason.startswith("claude_cli_error")
+    """HTTP 429 from an API, or any CLI-level error, is about the account, not the model's answer."""
+    return reason.startswith("http_error: 429") or reason.startswith("claude_cli_error")
 
 
 def cmd_llm(args: argparse.Namespace) -> int:
@@ -264,8 +264,11 @@ def cmd_llm(args: argparse.Namespace) -> int:
     out_path = tag_dir / "orders.json"
     done: dict = json.loads(out_path.read_text(encoding="utf-8")) if out_path.is_file() else {}
     lock = threading.Lock()
+    give_up = threading.Event()
 
     def run_case(case: dict) -> None:
+        if give_up.is_set():
+            return
         cid = case["case_id"]
         bundle = json.loads(_bundle_path(cid).read_text(encoding="utf-8"))
         diff = parse_unified_diff(bundle["raw_diff"])
@@ -281,7 +284,8 @@ def cmd_llm(args: argparse.Namespace) -> int:
                 # Quota events are waited out and never stored as a model fallback.
                 if res.fallback_used and _is_quota_event(res.fallback_reason):
                     quota_waits += 1
-                    if quota_waits > args.max_quota_waits:
+                    if quota_waits > args.max_quota_waits or give_up.is_set():
+                        give_up.set()  # stop the other workers too instead of letting each wait out its own loop
                         raise SystemExit(f"quota still exhausted after {args.max_quota_waits} waits; rerun to resume")
                     print(f"  [{args.tag}] {cid}: {res.fallback_reason[:60]}, waiting {args.quota_wait_sec:.0f}s", flush=True)
                     time.sleep(args.quota_wait_sec)
@@ -393,8 +397,10 @@ def cmd_execute(args: argparse.Namespace) -> int:
                     "runs": [m.to_dict() for m in metrics],
                     "meta": [meta for _, _, meta in plan[strat]],
                 }
-            observed = {r.nodeid for r in next(iter(cache.values())).failed_records}
-            entry["failing_set_stable"] = observed == expected_failing
+            # Compare every executed order, not only the original one: order-dependent tests show up here.
+            entry["failing_set_stable"] = all(
+                {r.nodeid for r in execution.failed_records} == expected_failing for execution in cache.values()
+            )
 
         results.append(entry)
         ranks = {s: entry["strategies"][s]["summary"]["first_fail_rank"]["median"] for s in strategies}

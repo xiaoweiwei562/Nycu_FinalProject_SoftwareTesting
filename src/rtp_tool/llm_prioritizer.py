@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -457,11 +458,13 @@ def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
     """Call Claude through the Claude Code CLI in print mode (uses the logged-in account).
 
     The CLI runs in an empty temporary folder with no tools, no saved settings
-    and a fixed system prompt, so the model only sees ``prompt``. Print mode has
-    no temperature or JSON-mode switch; the validator handles malformed output.
+    and a fixed one-line system prompt, so the user prompt is the same text the
+    other providers get. The CLI still adds a fixed wrapper context of its own
+    (about 0.9k prompt tokens) that is not written to the audit log. Print mode
+    has no temperature or JSON-mode switch; the validator handles malformed output.
     """
     cmd = [
-        config.cli_path,
+        shutil.which(config.cli_path) or config.cli_path,
         "-p",
         "--model", config.resolved_model,
         "--output-format", "json",
@@ -486,6 +489,8 @@ def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
         raise RuntimeError(f"missing_cli: {config.cli_path} not found") from exc
     except subprocess.TimeoutExpired as exc:
         raise TimeoutError(f"timeout: claude cli exceeded {config.timeout_sec}s") from exc
+    except OSError as exc:
+        raise RuntimeError(f"claude_cli_error: cannot start {config.cli_path}: {exc}") from exc
 
     try:
         body = json.loads(proc.stdout)
@@ -496,7 +501,9 @@ def _call_claude_cli(prompt: str, config: LLMConfig) -> LLMResponse:
         detail = str(body.get("result", body) if isinstance(body, dict) else body)[:200]
         raise RuntimeError(f"claude_cli_error: {detail}")
 
-    usage = body.get("usage") or {}
+    usage = body.get("usage")
+    if not isinstance(usage, dict):
+        usage = {}
     prompt_tokens = sum(
         int(usage.get(key) or 0)
         for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
@@ -622,8 +629,9 @@ def prioritize_by_llm(
             "provider": cfg.provider,
             "model": cfg.resolved_model,
             "params": {
-                "temperature": cfg.temperature,
-                "max_tokens": cfg.max_tokens,
+                # The Claude Code CLI has no temperature or max-token switch, so nothing was applied.
+                "temperature": None if cfg.provider == "claude_cli" else cfg.temperature,
+                "max_tokens": None if cfg.provider == "claude_cli" else cfg.max_tokens,
                 "timeout_sec": cfg.timeout_sec,
             },
             "prompt": prompt,

@@ -69,7 +69,8 @@ def generate_mutants(source: str, rel_file: str) -> list[Mutant]:
         tree = ast.parse(source)
     except SyntaxError:
         return []
-    lines = source.splitlines()
+    # ast counts lines by "\n" only; str.splitlines() would also break on form feeds and shift line numbers.
+    lines = source.split("\n")
     found: list[Mutant] = []
 
     def add(lineno: int, col: int, end_col: int, operator: str, original: str, replacement: str) -> None:
@@ -122,11 +123,11 @@ def generate_mutants(source: str, rel_file: str) -> list[Mutant]:
 
 def apply_mutant(source: str, mutant: Mutant) -> str:
     """Return ``source`` with ``mutant`` applied; raise ValueError if it does not fit."""
-    lines = source.splitlines(keepends=True)
+    lines = source.split("\n")
     if mutant.lineno < 1 or mutant.lineno > len(lines):
         raise ValueError(f"line {mutant.lineno} out of range for {mutant.rel_file}")
     line = lines[mutant.lineno - 1]
     if line[mutant.col : mutant.end_col] != mutant.original:
         raise ValueError(f"source does not match mutant {mutant.mutant_id}")
     lines[mutant.lineno - 1] = line[: mutant.col] + mutant.replacement + line[mutant.end_col :]
-    return "".join(lines)
+    return "\n".join(lines)

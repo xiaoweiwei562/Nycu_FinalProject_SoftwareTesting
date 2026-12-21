@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 
@@ -64,7 +65,7 @@ def test_ep_valid_reply_reorders_and_reports_usage_and_cost(monkeypatch):
     assert res.estimated_cost_usd == 0.0123
 
     call = calls[0]
-    assert call["cmd"][:2] == ["claude", "-p"]
+    assert Path(call["cmd"][0]).stem == "claude" and call["cmd"][1] == "-p"
     assert call["cmd"][call["cmd"].index("--model") + 1] == "claude-sonnet-5-5"
     assert call["cmd"][call["cmd"].index("--tools") + 1] == ""
     assert call["cmd"][call["cmd"].index("--setting-sources") + 1] == ""
@@ -95,6 +96,7 @@ def test_ep_fenced_json_reply_is_accepted_and_model_override_is_passed(monkeypat
         (_completed("[1, 2]"), "claude_cli_error"),
         (subprocess.TimeoutExpired(cmd="claude", timeout=5), "timeout"),
         (FileNotFoundError("claude"), "missing_cli"),
+        (PermissionError(5, "Access is denied"), "claude_cli_error: cannot start"),
     ],
 )
 def test_fault_injection_always_falls_back_to_rule_order(monkeypatch, fake, reason_prefix):
@@ -103,3 +105,18 @@ def test_fault_injection_always_falls_back_to_rule_order(monkeypatch, fake, reas
     assert res.fallback_reason.startswith(reason_prefix)
     assert res.ordered_tests == TESTS
     assert res.estimated_cost_usd == 0.0
+
+
+def test_fault_non_dict_usage_is_ignored_instead_of_crashing(monkeypatch):
+    body = {"is_error": False, "result": '{"ordered_ids": [1]}', "usage": [1, 2]}
+    res, _ = _run(monkeypatch, _completed(body))
+    assert res.fallback_used is False
+    assert (res.prompt_tokens, res.completion_tokens) == (0, 0)
+
+
+def test_audit_log_marks_sampling_params_as_not_applied(monkeypatch, tmp_path):
+    body = {"is_error": False, "result": '{"ordered_ids": [1]}', "usage": {}}
+    res, _ = _run(monkeypatch, _completed(body), audit_dir=tmp_path)
+    record = json.loads(Path(res.audit_log_path).read_text(encoding="utf-8"))
+    assert record["params"]["temperature"] is None
+    assert record["params"]["max_tokens"] is None

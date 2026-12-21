@@ -120,6 +120,19 @@ def test_cli_full_workflow(tmp_path: Path, capsys):
     assert rrf_data["strategy"] == "rrf"
     assert rrf_data["ordered_tests"][0] == "tests/test_logic.py::test_dec"
 
+    # prioritize subcommand (llm) with the same stub: the CLI returns the LLM result as is
+    llm_out = tmp_path / "llm.json"
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("rtp_tool.cli.prioritize_by_llm", _stub_llm)
+        rc = main(
+            ["prioritize", "--repo", str(repo), "--strategy", "llm", "--provider", "claude_cli",
+             "--coverage-map", str(cov_file), "--output", str(llm_out)]
+        )
+    assert rc == 0
+    llm_data = json.loads(llm_out.read_text(encoding="utf-8"))
+    assert llm_data["strategy"] == "llm"
+    assert llm_data["total_overhead_sec"] >= 0.01
+
     # run subcommand (original)
     run_out = tmp_path / "run.json"
     rc = main(

@@ -143,3 +143,11 @@ def test_prop_every_mutant_parses_and_changes_exactly_one_line(left, op1, mid, j
         changed = [i for i, (x, y) in enumerate(zip(original_lines, mutated.splitlines())) if x != y]
         assert changed == [mutant.lineno - 1]
         assert len(mutated.splitlines()) == len(original_lines)
+
+
+def test_form_feed_does_not_shift_line_numbers():
+    # ast counts lines by "\n" only; a form feed must not move a mutant onto the wrong line.
+    source = "x = 1\x0c\ny = 2 + 3\nz = 4 + 5\n"
+    arith = [m for m in generate_mutants(source, "pkg/ff.py") if m.operator == "ARITH"]
+    assert [m.lineno for m in arith] == [2, 3]
+    assert apply_mutant(source, arith[1]) == "x = 1\x0c\ny = 2 + 3\nz = 4 - 5\n"

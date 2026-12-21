@@ -390,7 +390,10 @@
     "sampled_cases": 40,
     "cases_with_candidates": 32,
     "cases_with_missed_failures": 2,
-    "unstable_failing_sets": 0,
+    "order_dependent_cases": [
+      "mut_10"
+    ],
+    "apfd_comparisons": 16,
     "median_candidate_count": 11,
     "median_failures": 5,
     "operators": {
@@ -574,8 +577,8 @@
         "mean_b": 0.964193,
         "median_a": 0.993309,
         "median_b": 0.992092,
-        "p_value": 0.171022,
-        "p_holm": 0.684088
+        "p_value": 0.170371,
+        "p_holm": 0.681484
       },
       {
         "comparison": "llm_120b vs lexical (APFD)",
@@ -587,8 +590,8 @@
         "mean_b": 0.966687,
         "median_a": 0.993309,
         "median_b": 0.993309,
-        "p_value": 0.130373,
-        "p_holm": 0.651865
+        "p_value": 0.11625,
+        "p_holm": 0.58125
       },
       {
         "comparison": "rrf_120b vs rule (APFD)",
@@ -601,7 +604,7 @@
         "median_a": 0.993309,
         "median_b": 0.992092,
         "p_value": 0.218272,
-        "p_holm": 0.684088
+        "p_holm": 0.681484
       },
       {
         "comparison": "rrf_120b vs llm_120b (APFD)",
@@ -626,8 +629,8 @@
         "mean_b": 0.964193,
         "median_a": 0.993309,
         "median_b": 0.992092,
-        "p_value": 0.030293,
-        "p_holm": 0.272637
+        "p_value": 0.030206,
+        "p_holm": 0.271854
       },
       {
         "comparison": "llm_20b vs lexical (APFD)",
@@ -639,8 +642,8 @@
         "mean_b": 0.966687,
         "median_a": 0.993309,
         "median_b": 0.993309,
-        "p_value": 0.038603,
-        "p_holm": 0.308824
+        "p_value": 0.038544,
+        "p_holm": 0.308352
       },
       {
         "comparison": "rrf_20b vs rule (APFD)",
@@ -652,8 +655,8 @@
         "mean_b": 0.964193,
         "median_a": 0.993309,
         "median_b": 0.992092,
-        "p_value": 0.087883,
-        "p_holm": 0.527298
+        "p_value": 0.092744,
+        "p_holm": 0.556464
       },
       {
         "comparison": "rrf_20b vs llm_20b (APFD)",
@@ -678,8 +681,8 @@
         "mean_b": 0.964193,
         "median_a": 0.995337,
         "median_b": 0.992092,
-        "p_value": 0.006072,
-        "p_holm": 0.072864
+        "p_value": 0.006045,
+        "p_holm": 0.072514
       },
       {
         "comparison": "llm_claude vs lexical (APFD)",
@@ -691,8 +694,8 @@
         "mean_b": 0.966687,
         "median_a": 0.995337,
         "median_b": 0.993309,
-        "p_value": 0.006474,
-        "p_holm": 0.072864
+        "p_value": 0.005867,
+        "p_holm": 0.072514
       },
       {
         "comparison": "rrf_claude vs rule (APFD)",
@@ -717,8 +720,8 @@
         "mean_b": 0.972179,
         "median_a": 0.993309,
         "median_b": 0.995337,
-        "p_value": 0.004609,
-        "p_holm": 0.064526
+        "p_value": 0.004606,
+        "p_holm": 0.064484
       },
       {
         "comparison": "llm_20b vs llm_120b (APFD)",
@@ -730,7 +733,7 @@
         "mean_b": 0.970967,
         "median_a": 0.993309,
         "median_b": 0.993309,
-        "p_value": 0.795887,
+        "p_value": 0.775886,
         "p_holm": 1.0
       },
       {
@@ -956,180 +959,658 @@
       }
     ]
   },
-  "study2_fixed_failing_set": {
+  "study2_robustness": {
     "num_cases": 33,
-    "order_dependent_cases": [
-      {
-        "case_id": "mut_10",
-        "failure_counts_seen": [
-          18,
-          20
-        ]
-      }
-    ],
-    "mean_apfd": {
-      "original": 0.370555,
-      "rule": 0.964193,
-      "lexical": 0.966687,
-      "llm_120b": 0.97127,
-      "rrf_120b": 0.96914,
-      "llm_20b": 0.966084,
-      "rrf_20b": 0.9654,
-      "llm_claude": 0.972482,
-      "rrf_claude": 0.970109
+    "fixed_failing_set": {
+      "mean_apfd": {
+        "original": 0.370555,
+        "rule": 0.964193,
+        "lexical": 0.966687,
+        "llm_120b": 0.97127,
+        "rrf_120b": 0.96914,
+        "llm_20b": 0.966084,
+        "rrf_20b": 0.9654,
+        "llm_claude": 0.972482,
+        "rrf_claude": 0.970109,
+        "random_expected": 0.967396,
+        "lexical_hunk": 0.967043
+      },
+      "apfd_comparisons": 16,
+      "wilcoxon_tests": [
+        {
+          "comparison": "rule vs original (APFD)",
+          "n": 33,
+          "wins": 32,
+          "ties": 1,
+          "losses": 0,
+          "mean_a": 0.964193,
+          "mean_b": 0.370555,
+          "median_a": 0.992092,
+          "median_b": 0.399635,
+          "p_value": 1e-06,
+          "p_holm": 1.6e-05
+        },
+        {
+          "comparison": "lexical vs rule (APFD)",
+          "n": 33,
+          "wins": 7,
+          "ties": 19,
+          "losses": 7,
+          "mean_a": 0.966687,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.974948,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_120b vs rule (APFD)",
+          "n": 33,
+          "wins": 14,
+          "ties": 15,
+          "losses": 4,
+          "mean_a": 0.97127,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.077063,
+          "p_holm": 0.38784
+        },
+        {
+          "comparison": "llm_120b vs lexical (APFD)",
+          "n": 33,
+          "wins": 14,
+          "ties": 14,
+          "losses": 5,
+          "mean_a": 0.97127,
+          "mean_b": 0.966687,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.048169,
+          "p_holm": 0.337183
+        },
+        {
+          "comparison": "rrf_120b vs rule (APFD)",
+          "n": 33,
+          "wins": 12,
+          "ties": 17,
+          "losses": 4,
+          "mean_a": 0.96914,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.092744,
+          "p_holm": 0.38784
+        },
+        {
+          "comparison": "rrf_120b vs llm_120b (APFD)",
+          "n": 33,
+          "wins": 4,
+          "ties": 16,
+          "losses": 13,
+          "mean_a": 0.96914,
+          "mean_b": 0.97127,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.06464,
+          "p_holm": 0.38784
+        },
+        {
+          "comparison": "llm_20b vs rule (APFD)",
+          "n": 33,
+          "wins": 15,
+          "ties": 13,
+          "losses": 5,
+          "mean_a": 0.966084,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.030206,
+          "p_holm": 0.271854
+        },
+        {
+          "comparison": "llm_20b vs lexical (APFD)",
+          "n": 33,
+          "wins": 14,
+          "ties": 12,
+          "losses": 7,
+          "mean_a": 0.966084,
+          "mean_b": 0.966687,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.038544,
+          "p_holm": 0.308352
+        },
+        {
+          "comparison": "rrf_20b vs rule (APFD)",
+          "n": 33,
+          "wins": 12,
+          "ties": 17,
+          "losses": 4,
+          "mean_a": 0.9654,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.092744,
+          "p_holm": 0.38784
+        },
+        {
+          "comparison": "rrf_20b vs llm_20b (APFD)",
+          "n": 33,
+          "wins": 4,
+          "ties": 15,
+          "losses": 14,
+          "mean_a": 0.9654,
+          "mean_b": 0.966084,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.017513,
+          "p_holm": 0.17513
+        },
+        {
+          "comparison": "llm_claude vs rule (APFD)",
+          "n": 33,
+          "wins": 18,
+          "ties": 12,
+          "losses": 3,
+          "mean_a": 0.972482,
+          "mean_b": 0.964193,
+          "median_a": 0.995337,
+          "median_b": 0.992092,
+          "p_value": 0.001458,
+          "p_holm": 0.018954
+        },
+        {
+          "comparison": "llm_claude vs lexical (APFD)",
+          "n": 33,
+          "wins": 18,
+          "ties": 11,
+          "losses": 4,
+          "mean_a": 0.972482,
+          "mean_b": 0.966687,
+          "median_a": 0.995337,
+          "median_b": 0.993309,
+          "p_value": 0.001293,
+          "p_holm": 0.018102
+        },
+        {
+          "comparison": "rrf_claude vs rule (APFD)",
+          "n": 33,
+          "wins": 14,
+          "ties": 17,
+          "losses": 2,
+          "mean_a": 0.970109,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.000924,
+          "p_holm": 0.01386
+        },
+        {
+          "comparison": "rrf_claude vs llm_claude (APFD)",
+          "n": 33,
+          "wins": 5,
+          "ties": 13,
+          "losses": 15,
+          "mean_a": 0.970109,
+          "mean_b": 0.972482,
+          "median_a": 0.993309,
+          "median_b": 0.995337,
+          "p_value": 0.004036,
+          "p_holm": 0.044396
+        },
+        {
+          "comparison": "llm_20b vs llm_120b (APFD)",
+          "n": 33,
+          "wins": 9,
+          "ties": 18,
+          "losses": 6,
+          "mean_a": 0.966084,
+          "mean_b": 0.97127,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.977317,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_claude vs llm_120b (APFD)",
+          "n": 33,
+          "wins": 12,
+          "ties": 19,
+          "losses": 2,
+          "mean_a": 0.972482,
+          "mean_b": 0.97127,
+          "median_a": 0.995337,
+          "median_b": 0.993309,
+          "p_value": 0.002858,
+          "p_holm": 0.034296
+        }
+      ],
+      "extra_tests_unadjusted": [
+        {
+          "comparison": "rule vs random_expected (APFD)",
+          "n": 33,
+          "wins": 4,
+          "ties": 12,
+          "losses": 17,
+          "mean_a": 0.964193,
+          "mean_b": 0.967396,
+          "median_a": 0.992092,
+          "median_b": 0.993309,
+          "p_value": 0.006339
+        },
+        {
+          "comparison": "lexical vs random_expected (APFD)",
+          "n": 33,
+          "wins": 9,
+          "ties": 11,
+          "losses": 13,
+          "mean_a": 0.966687,
+          "mean_b": 0.967396,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.26256
+        },
+        {
+          "comparison": "lexical_hunk vs rule (APFD)",
+          "n": 33,
+          "wins": 8,
+          "ties": 18,
+          "losses": 7,
+          "mean_a": 0.967043,
+          "mean_b": 0.964193,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.733168
+        },
+        {
+          "comparison": "llm_120b vs random_expected (APFD)",
+          "n": 33,
+          "wins": 13,
+          "ties": 13,
+          "losses": 7,
+          "mean_a": 0.97127,
+          "mean_b": 0.967396,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.104352
+        },
+        {
+          "comparison": "llm_120b vs lexical_hunk (APFD)",
+          "n": 33,
+          "wins": 15,
+          "ties": 14,
+          "losses": 4,
+          "mean_a": 0.97127,
+          "mean_b": 0.967043,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.030963
+        },
+        {
+          "comparison": "llm_20b vs random_expected (APFD)",
+          "n": 33,
+          "wins": 11,
+          "ties": 15,
+          "losses": 7,
+          "mean_a": 0.966084,
+          "mean_b": 0.967396,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.527629
+        },
+        {
+          "comparison": "llm_20b vs lexical_hunk (APFD)",
+          "n": 33,
+          "wins": 15,
+          "ties": 11,
+          "losses": 7,
+          "mean_a": 0.966084,
+          "mean_b": 0.967043,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.028337
+        },
+        {
+          "comparison": "llm_claude vs random_expected (APFD)",
+          "n": 33,
+          "wins": 13,
+          "ties": 15,
+          "losses": 5,
+          "mean_a": 0.972482,
+          "mean_b": 0.967396,
+          "median_a": 0.995337,
+          "median_b": 0.993309,
+          "p_value": 0.010176
+        },
+        {
+          "comparison": "llm_claude vs lexical_hunk (APFD)",
+          "n": 33,
+          "wins": 18,
+          "ties": 11,
+          "losses": 4,
+          "mean_a": 0.972482,
+          "mean_b": 0.967043,
+          "median_a": 0.995337,
+          "median_b": 0.993309,
+          "p_value": 0.001626
+        }
+      ]
     },
-    "wilcoxon_tests": [
-      {
-        "comparison": "rule vs original (APFD)",
-        "n": 33,
-        "wins": 32,
-        "ties": 1,
-        "losses": 0,
-        "mean_a": 0.964193,
-        "mean_b": 0.370555,
-        "median_a": 0.992092,
-        "median_b": 0.399635,
-        "p_value": 1e-06,
-        "p_holm": 1.1e-05
+    "function_clusters": {
+      "num_functions": 25,
+      "largest_clusters": [
+        [
+          "tomlkit/toml_file.py::TOMLFile.read",
+          5
+        ],
+        [
+          "tomlkit/_utils.py::parse_rfc3339",
+          3
+        ],
+        [
+          "tomlkit/toml_file.py::TOMLFile.write",
+          2
+        ],
+        [
+          "tomlkit/_utils.py::validate_comment",
+          2
+        ]
+      ],
+      "mean_apfd": {
+        "original": 0.428632,
+        "rule": 0.959395,
+        "lexical": 0.960382,
+        "llm_120b": 0.963506,
+        "rrf_120b": 0.962308,
+        "llm_20b": 0.96058,
+        "rrf_20b": 0.960275,
+        "llm_claude": 0.964644,
+        "rrf_claude": 0.963233
       },
-      {
-        "comparison": "lexical vs rule (APFD)",
-        "n": 33,
-        "wins": 7,
-        "ties": 19,
-        "losses": 7,
-        "mean_a": 0.966687,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.974948,
-        "p_holm": 0.974948
+      "wilcoxon_tests": [
+        {
+          "comparison": "rule vs original (APFD)",
+          "n": 25,
+          "wins": 24,
+          "ties": 1,
+          "losses": 0,
+          "mean_a": 0.959395,
+          "mean_b": 0.428632,
+          "median_a": 0.990876,
+          "median_b": 0.44708,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "comparison": "lexical vs rule (APFD)",
+          "n": 25,
+          "wins": 5,
+          "ties": 15,
+          "losses": 5,
+          "mean_a": 0.960382,
+          "mean_b": 0.959395,
+          "median_a": 0.992498,
+          "median_b": 0.990876,
+          "p_value": 0.845703,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_120b vs rule (APFD)",
+          "n": 25,
+          "wins": 10,
+          "ties": 10,
+          "losses": 5,
+          "mean_a": 0.963506,
+          "mean_b": 0.959395,
+          "median_a": 0.993309,
+          "median_b": 0.990876,
+          "p_value": 0.608946,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_120b vs lexical (APFD)",
+          "n": 25,
+          "wins": 12,
+          "ties": 10,
+          "losses": 3,
+          "mean_a": 0.963506,
+          "mean_b": 0.960382,
+          "median_a": 0.993309,
+          "median_b": 0.992498,
+          "p_value": 0.093176,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "rrf_120b vs rule (APFD)",
+          "n": 25,
+          "wins": 10,
+          "ties": 10,
+          "losses": 5,
+          "mean_a": 0.962308,
+          "mean_b": 0.959395,
+          "median_a": 0.990876,
+          "median_b": 0.990876,
+          "p_value": 0.513571,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "rrf_120b vs llm_120b (APFD)",
+          "n": 25,
+          "wins": 5,
+          "ties": 11,
+          "losses": 9,
+          "mean_a": 0.962308,
+          "mean_b": 0.963506,
+          "median_a": 0.990876,
+          "median_b": 0.993309,
+          "p_value": 0.362213,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_20b vs rule (APFD)",
+          "n": 25,
+          "wins": 10,
+          "ties": 10,
+          "losses": 5,
+          "mean_a": 0.96058,
+          "mean_b": 0.959395,
+          "median_a": 0.993309,
+          "median_b": 0.990876,
+          "p_value": 0.168823,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_20b vs lexical (APFD)",
+          "n": 25,
+          "wins": 9,
+          "ties": 10,
+          "losses": 6,
+          "mean_a": 0.96058,
+          "mean_b": 0.960382,
+          "median_a": 0.993309,
+          "median_b": 0.992498,
+          "p_value": 0.229309,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "rrf_20b vs rule (APFD)",
+          "n": 25,
+          "wins": 10,
+          "ties": 11,
+          "losses": 4,
+          "mean_a": 0.960275,
+          "mean_b": 0.959395,
+          "median_a": 0.990876,
+          "median_b": 0.990876,
+          "p_value": 0.167149,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "rrf_20b vs llm_20b (APFD)",
+          "n": 25,
+          "wins": 4,
+          "ties": 12,
+          "losses": 9,
+          "mean_a": 0.960275,
+          "mean_b": 0.96058,
+          "median_a": 0.990876,
+          "median_b": 0.993309,
+          "p_value": 0.167236,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_claude vs rule (APFD)",
+          "n": 25,
+          "wins": 12,
+          "ties": 9,
+          "losses": 4,
+          "mean_a": 0.964644,
+          "mean_b": 0.959395,
+          "median_a": 0.993579,
+          "median_b": 0.990876,
+          "p_value": 0.070138,
+          "p_holm": 0.841656
+        },
+        {
+          "comparison": "llm_claude vs lexical (APFD)",
+          "n": 25,
+          "wins": 13,
+          "ties": 9,
+          "losses": 3,
+          "mean_a": 0.964644,
+          "mean_b": 0.960382,
+          "median_a": 0.993579,
+          "median_b": 0.992498,
+          "p_value": 0.015052,
+          "p_holm": 0.210728
+        },
+        {
+          "comparison": "rrf_claude vs rule (APFD)",
+          "n": 25,
+          "wins": 11,
+          "ties": 11,
+          "losses": 3,
+          "mean_a": 0.963233,
+          "mean_b": 0.959395,
+          "median_a": 0.992498,
+          "median_b": 0.990876,
+          "p_value": 0.030164,
+          "p_holm": 0.392132
+        },
+        {
+          "comparison": "rrf_claude vs llm_claude (APFD)",
+          "n": 25,
+          "wins": 6,
+          "ties": 10,
+          "losses": 9,
+          "mean_a": 0.963233,
+          "mean_b": 0.964644,
+          "median_a": 0.992498,
+          "median_b": 0.993579,
+          "p_value": 0.106995,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_20b vs llm_120b (APFD)",
+          "n": 25,
+          "wins": 7,
+          "ties": 13,
+          "losses": 5,
+          "mean_a": 0.96058,
+          "mean_b": 0.963506,
+          "median_a": 0.993309,
+          "median_b": 0.993309,
+          "p_value": 0.583008,
+          "p_holm": 1.0
+        },
+        {
+          "comparison": "llm_claude vs llm_120b (APFD)",
+          "n": 25,
+          "wins": 10,
+          "ties": 13,
+          "losses": 2,
+          "mean_a": 0.964644,
+          "mean_b": 0.963506,
+          "median_a": 0.993579,
+          "median_b": 0.993309,
+          "p_value": 0.004883,
+          "p_holm": 0.073245
+        }
+      ]
+    },
+    "lexical_effect": {
+      "cases_where_lexical_changes_first_fail_rank": 14,
+      "llm_120b": {
+        "llm_wins_vs_rule": 14,
+        "of_which_lexical_also_beats_rule": 6,
+        "share_of_llm_apfd_gain_in_those_cases": 0.57
       },
-      {
-        "comparison": "llm_120b vs rule (APFD)",
-        "n": 33,
-        "wins": 14,
-        "ties": 15,
-        "losses": 4,
-        "mean_a": 0.97127,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.077591,
-        "p_holm": 0.310364
+      "llm_20b": {
+        "llm_wins_vs_rule": 15,
+        "of_which_lexical_also_beats_rule": 5,
+        "share_of_llm_apfd_gain_in_those_cases": 0.3646
       },
-      {
-        "comparison": "llm_120b vs lexical (APFD)",
-        "n": 33,
-        "wins": 14,
-        "ties": 14,
-        "losses": 5,
-        "mean_a": 0.97127,
-        "mean_b": 0.966687,
-        "median_a": 0.993309,
-        "median_b": 0.993309,
-        "p_value": 0.055816,
-        "p_holm": 0.27908
-      },
-      {
-        "comparison": "rrf_120b vs rule (APFD)",
-        "n": 33,
-        "wins": 12,
-        "ties": 17,
-        "losses": 4,
-        "mean_a": 0.96914,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.092744,
-        "p_holm": 0.310364
-      },
-      {
-        "comparison": "llm_20b vs rule (APFD)",
-        "n": 33,
-        "wins": 15,
-        "ties": 13,
-        "losses": 5,
-        "mean_a": 0.966084,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.030293,
-        "p_holm": 0.212051
-      },
-      {
-        "comparison": "llm_20b vs lexical (APFD)",
-        "n": 33,
-        "wins": 14,
-        "ties": 12,
-        "losses": 7,
-        "mean_a": 0.966084,
-        "mean_b": 0.966687,
-        "median_a": 0.993309,
-        "median_b": 0.993309,
-        "p_value": 0.038603,
-        "p_holm": 0.231618
-      },
-      {
-        "comparison": "rrf_20b vs rule (APFD)",
-        "n": 33,
-        "wins": 12,
-        "ties": 17,
-        "losses": 4,
-        "mean_a": 0.9654,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.087883,
-        "p_holm": 0.310364
-      },
-      {
-        "comparison": "llm_claude vs rule (APFD)",
-        "n": 33,
-        "wins": 18,
-        "ties": 12,
-        "losses": 3,
-        "mean_a": 0.972482,
-        "mean_b": 0.964193,
-        "median_a": 0.995337,
-        "median_b": 0.992092,
-        "p_value": 0.001467,
-        "p_holm": 0.01314
-      },
-      {
-        "comparison": "llm_claude vs lexical (APFD)",
-        "n": 33,
-        "wins": 18,
-        "ties": 11,
-        "losses": 4,
-        "mean_a": 0.972482,
-        "mean_b": 0.966687,
-        "median_a": 0.995337,
-        "median_b": 0.993309,
-        "p_value": 0.00146,
-        "p_holm": 0.01314
-      },
-      {
-        "comparison": "rrf_claude vs rule (APFD)",
-        "n": 33,
-        "wins": 14,
-        "ties": 17,
-        "losses": 2,
-        "mean_a": 0.970109,
-        "mean_b": 0.964193,
-        "median_a": 0.993309,
-        "median_b": 0.992092,
-        "p_value": 0.000924,
-        "p_holm": 0.00924
+      "llm_claude": {
+        "llm_wins_vs_rule": 18,
+        "of_which_lexical_also_beats_rule": 6,
+        "share_of_llm_apfd_gain_in_those_cases": 0.5576
       }
-    ]
+    },
+    "movable_breakdown": {
+      "llm_120b": {
+        "order_can_matter": {
+          "n": 23,
+          "wins": 14,
+          "ties": 5,
+          "losses": 4
+        },
+        "order_cannot_matter": {
+          "n": 10,
+          "wins": 0,
+          "ties": 9,
+          "losses": 1
+        }
+      },
+      "llm_20b": {
+        "order_can_matter": {
+          "n": 23,
+          "wins": 15,
+          "ties": 3,
+          "losses": 5
+        },
+        "order_cannot_matter": {
+          "n": 10,
+          "wins": 0,
+          "ties": 10,
+          "losses": 0
+        }
+      },
+      "llm_claude": {
+        "order_can_matter": {
+          "n": 23,
+          "wins": 18,
+          "ties": 2,
+          "losses": 3
+        },
+        "order_cannot_matter": {
+          "n": 10,
+          "wins": 0,
+          "ties": 9,
+          "losses": 1
+        }
+      }
+    }
   },
   "study2_claude_all_sampled": {
     "num_cases": 40,
     "sampled_cases": 40,
     "cases_with_candidates": 39,
     "cases_with_missed_failures": 2,
-    "unstable_failing_sets": 0,
+    "order_dependent_cases": [
+      "mut_10"
+    ],
+    "apfd_comparisons": 6,
     "median_candidate_count": 11.5,
     "median_failures": 5.0,
     "operators": {
@@ -1253,8 +1734,8 @@
         "mean_b": 0.967031,
         "median_a": 0.994526,
         "median_b": 0.991484,
-        "p_value": 0.002101,
-        "p_holm": 0.006303
+        "p_value": 0.002011,
+        "p_holm": 0.00614
       },
       {
         "comparison": "llm_claude vs lexical (APFD)",
@@ -1266,8 +1747,8 @@
         "mean_b": 0.970572,
         "median_a": 0.994526,
         "median_b": 0.993309,
-        "p_value": 0.005515,
-        "p_holm": 0.01103
+        "p_value": 0.005102,
+        "p_holm": 0.010204
       },
       {
         "comparison": "rrf_claude vs rule (APFD)",
@@ -1279,8 +1760,8 @@
         "mean_b": 0.967031,
         "median_a": 0.992944,
         "median_b": 0.991484,
-        "p_value": 0.001378,
-        "p_holm": 0.00628
+        "p_value": 0.001228,
+        "p_holm": 0.00614
       },
       {
         "comparison": "rrf_claude vs llm_claude (APFD)",
@@ -1292,8 +1773,8 @@
         "mean_b": 0.975509,
         "median_a": 0.992944,
         "median_b": 0.994526,
-        "p_value": 0.001256,
-        "p_holm": 0.00628
+        "p_value": 0.001255,
+        "p_holm": 0.00614
       },
       {
         "comparison": "rule vs original (Rank)",
@@ -1374,5 +1855,294 @@
         "p_holm": 0.03722
       }
     ]
+  },
+  "study2_claude_all_sampled_robustness": {
+    "num_cases": 40,
+    "fixed_failing_set": {
+      "mean_apfd": {
+        "original": 0.390768,
+        "rule": 0.967031,
+        "lexical": 0.970572,
+        "llm_claude": 0.975759,
+        "rrf_claude": 0.97307,
+        "random_expected": 0.969589,
+        "lexical_hunk": 0.970866
+      },
+      "apfd_comparisons": 6,
+      "wilcoxon_tests": [
+        {
+          "comparison": "rule vs original (APFD)",
+          "n": 40,
+          "wins": 39,
+          "ties": 1,
+          "losses": 0,
+          "mean_a": 0.967031,
+          "mean_b": 0.390768,
+          "median_a": 0.991484,
+          "median_b": 0.402737,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "comparison": "lexical vs rule (APFD)",
+          "n": 40,
+          "wins": 10,
+          "ties": 23,
+          "losses": 7,
+          "mean_a": 0.970572,
+          "mean_b": 0.967031,
+          "median_a": 0.993309,
+          "median_b": 0.991484,
+          "p_value": 0.393968,
+          "p_holm": 0.393968
+        },
+        {
+          "comparison": "llm_claude vs rule (APFD)",
+          "n": 40,
+          "wins": 22,
+          "ties": 14,
+          "losses": 4,
+          "mean_a": 0.975759,
+          "mean_b": 0.967031,
+          "median_a": 0.994526,
+          "median_b": 0.991484,
+          "p_value": 0.000549,
+          "p_holm": 0.002196
+        },
+        {
+          "comparison": "llm_claude vs lexical (APFD)",
+          "n": 40,
+          "wins": 20,
+          "ties": 14,
+          "losses": 6,
+          "mean_a": 0.975759,
+          "mean_b": 0.970572,
+          "median_a": 0.994526,
+          "median_b": 0.993309,
+          "p_value": 0.001364,
+          "p_holm": 0.003387
+        },
+        {
+          "comparison": "rrf_claude vs rule (APFD)",
+          "n": 40,
+          "wins": 18,
+          "ties": 19,
+          "losses": 3,
+          "mean_a": 0.97307,
+          "mean_b": 0.967031,
+          "median_a": 0.992944,
+          "median_b": 0.991484,
+          "p_value": 0.000212,
+          "p_holm": 0.00106
+        },
+        {
+          "comparison": "rrf_claude vs llm_claude (APFD)",
+          "n": 40,
+          "wins": 6,
+          "ties": 15,
+          "losses": 19,
+          "mean_a": 0.97307,
+          "mean_b": 0.975759,
+          "median_a": 0.992944,
+          "median_b": 0.994526,
+          "p_value": 0.001129,
+          "p_holm": 0.003387
+        }
+      ],
+      "extra_tests_unadjusted": [
+        {
+          "comparison": "rule vs random_expected (APFD)",
+          "n": 40,
+          "wins": 6,
+          "ties": 14,
+          "losses": 20,
+          "mean_a": 0.967031,
+          "mean_b": 0.969589,
+          "median_a": 0.991484,
+          "median_b": 0.992092,
+          "p_value": 0.021501
+        },
+        {
+          "comparison": "lexical vs random_expected (APFD)",
+          "n": 40,
+          "wins": 13,
+          "ties": 13,
+          "losses": 14,
+          "mean_a": 0.970572,
+          "mean_b": 0.969589,
+          "median_a": 0.993309,
+          "median_b": 0.992092,
+          "p_value": 0.73657
+        },
+        {
+          "comparison": "lexical_hunk vs rule (APFD)",
+          "n": 40,
+          "wins": 11,
+          "ties": 22,
+          "losses": 7,
+          "mean_a": 0.970866,
+          "mean_b": 0.967031,
+          "median_a": 0.993187,
+          "median_b": 0.991484,
+          "p_value": 0.230949
+        },
+        {
+          "comparison": "llm_claude vs random_expected (APFD)",
+          "n": 40,
+          "wins": 18,
+          "ties": 17,
+          "losses": 5,
+          "mean_a": 0.975759,
+          "mean_b": 0.969589,
+          "median_a": 0.994526,
+          "median_b": 0.992092,
+          "p_value": 0.001198
+        },
+        {
+          "comparison": "llm_claude vs lexical_hunk (APFD)",
+          "n": 40,
+          "wins": 20,
+          "ties": 14,
+          "losses": 6,
+          "mean_a": 0.975759,
+          "mean_b": 0.970866,
+          "median_a": 0.994526,
+          "median_b": 0.993187,
+          "p_value": 0.001493
+        }
+      ]
+    },
+    "function_clusters": {
+      "num_functions": 31,
+      "largest_clusters": [
+        [
+          "tomlkit/toml_file.py::TOMLFile.read",
+          5
+        ],
+        [
+          "tomlkit/_utils.py::parse_rfc3339",
+          4
+        ],
+        [
+          "tomlkit/toml_file.py::TOMLFile.write",
+          2
+        ],
+        [
+          "tomlkit/_utils.py::validate_comment",
+          2
+        ]
+      ],
+      "mean_apfd": {
+        "original": 0.451747,
+        "rule": 0.963314,
+        "lexical": 0.96567,
+        "llm_claude": 0.969583,
+        "rrf_claude": 0.967718
+      },
+      "wilcoxon_tests": [
+        {
+          "comparison": "rule vs original (APFD)",
+          "n": 31,
+          "wins": 30,
+          "ties": 1,
+          "losses": 0,
+          "mean_a": 0.963314,
+          "mean_b": 0.451747,
+          "median_a": 0.990876,
+          "median_b": 0.44708,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "comparison": "lexical vs rule (APFD)",
+          "n": 31,
+          "wins": 8,
+          "ties": 18,
+          "losses": 5,
+          "mean_a": 0.96567,
+          "mean_b": 0.963314,
+          "median_a": 0.992498,
+          "median_b": 0.990876,
+          "p_value": 0.30542,
+          "p_holm": 0.30542
+        },
+        {
+          "comparison": "llm_claude vs rule (APFD)",
+          "n": 31,
+          "wins": 15,
+          "ties": 11,
+          "losses": 5,
+          "mean_a": 0.969583,
+          "mean_b": 0.963314,
+          "median_a": 0.993309,
+          "median_b": 0.990876,
+          "p_value": 0.033263,
+          "p_holm": 0.097023
+        },
+        {
+          "comparison": "llm_claude vs lexical (APFD)",
+          "n": 31,
+          "wins": 15,
+          "ties": 11,
+          "losses": 5,
+          "mean_a": 0.969583,
+          "mean_b": 0.96567,
+          "median_a": 0.993309,
+          "median_b": 0.992498,
+          "p_value": 0.011115,
+          "p_holm": 0.047645
+        },
+        {
+          "comparison": "rrf_claude vs rule (APFD)",
+          "n": 31,
+          "wins": 14,
+          "ties": 13,
+          "losses": 4,
+          "mean_a": 0.967718,
+          "mean_b": 0.963314,
+          "median_a": 0.992498,
+          "median_b": 0.990876,
+          "p_value": 0.009529,
+          "p_holm": 0.047645
+        },
+        {
+          "comparison": "rrf_claude vs llm_claude (APFD)",
+          "n": 31,
+          "wins": 7,
+          "ties": 12,
+          "losses": 12,
+          "mean_a": 0.967718,
+          "mean_b": 0.969583,
+          "median_a": 0.992498,
+          "median_b": 0.993309,
+          "p_value": 0.032341,
+          "p_holm": 0.097023
+        }
+      ]
+    },
+    "lexical_effect": {
+      "cases_where_lexical_changes_first_fail_rank": 17,
+      "llm_claude": {
+        "llm_wins_vs_rule": 22,
+        "of_which_lexical_also_beats_rule": 9,
+        "share_of_llm_apfd_gain_in_those_cases": 0.6399
+      }
+    },
+    "movable_breakdown": {
+      "llm_claude": {
+        "order_can_matter": {
+          "n": 28,
+          "wins": 22,
+          "ties": 2,
+          "losses": 4
+        },
+        "order_cannot_matter": {
+          "n": 12,
+          "wins": 0,
+          "ties": 11,
+          "losses": 1
+        }
+      }
+    }
   }
 }

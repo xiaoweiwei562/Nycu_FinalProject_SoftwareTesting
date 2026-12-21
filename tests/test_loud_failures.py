@@ -105,6 +105,9 @@ def test_stop_on_first_fail_runs_nothing_after_it_and_leaves_unknown_metrics_emp
     metrics = compute_metrics(result, [])
     assert (metrics.total_tests, metrics.first_fail_rank) == (4, 2)
     assert (metrics.apfd, metrics.top5_fault_ratio) == (None, None)
+    # The failure is the last test: nothing was skipped, so every metric is known.
+    complete = compute_metrics(run_ordered_tests(repo, collect_tests(repo)[:2], stop_on_first_fail=True, pytest_args=["-k", "test_1 or test_2"]), [])
+    assert (complete.first_fail_rank, complete.apfd) == (2, 0.25)
 
 
 # ---- coverage map ----

@@ -4,10 +4,13 @@ The package and tests are copied to a temporary folder first, so the working
 tree is never modified. Writes ``benchmarks/results/self_mutation_score.json``
 (or ``self_mutation_score_before.json`` with ``--baseline``).
 
-``--boundary`` is a second, smaller check: it only moves limits by one step
-(``<`` to ``<=`` and so on) in every module of the package and runs the whole
-suite, once without and once with the boundary tests. It writes
-``self_mutation_boundary.json``.
+Those two files were measured at commit d767520, before and after the first
+round of extra tests; run the script there to reproduce them. Two checks were
+added in the final audit:
+
+``--boundary`` only moves limits by one step (``<`` to ``<=`` and so on) in every
+module and compares the suite before and after the audit.
+``--final`` measures today's code, including the module that talks to the LLM.
 """
 
 from __future__ import annotations
@@ -36,8 +39,33 @@ TARGETS = {
     "diff_parser.py": ["tests/test_diff_parser_ep_bva.py", "tests/test_properties_hypothesis.py"],
     "mutation.py": ["tests/test_mutation.py"],
 }
-# Written after the boundary check; leaving them out reproduces the state before.
-BOUNDARY_TESTS = ["tests/test_boundaries.py", "tests/test_bug_regressions.py"]
+LLM_EARLIER_TESTS = [
+    "tests/test_llm_prioritizer_faults.py", "tests/test_llm_providers.py", "tests/test_claude_cli_provider.py",
+    "tests/test_lexical_prioritizer.py", "-k", "not rate_limit",
+]
+# The suite as it was before the final audit.
+EARLIER_TESTS = [
+    "tests/test_cli.py", "tests/test_diff_parser_ep_bva.py", "tests/test_integration_e2e.py", "tests/test_metrics.py",
+    "tests/test_mutation.py", "tests/test_mutation_survivors.py", "tests/test_properties_hypothesis.py",
+    "tests/test_rule_prioritizer_bva.py", *LLM_EARLIER_TESTS,
+]
+# All tests that do not start pytest in a sub-process.
+FAST_TESTS = [
+    "tests/test_additional_prioritizer.py", "tests/test_boundaries.py", "tests/test_claude_cli_provider.py",
+    "tests/test_diff_parser_ep_bva.py", "tests/test_function_fallback.py", "tests/test_lexical_prioritizer.py",
+    "tests/test_llm_prioritizer_faults.py", "tests/test_llm_providers.py", "tests/test_metrics.py",
+    "tests/test_mutation.py", "tests/test_mutation_survivors.py", "tests/test_prompt_and_reply.py",
+    "tests/test_properties_hypothesis.py", "tests/test_rule_prioritizer_bva.py", "-k", "not test_cli_finds",
+]
+FINAL_TARGETS = {
+    **{module: [*tests, SURVIVOR_TESTS, "tests/test_boundaries.py"] for module, tests in TARGETS.items()},
+    "additional_prioritizer.py": ["tests/test_additional_prioritizer.py"],
+    "function_fallback.py": ["tests/test_function_fallback.py"],
+    "llm_prioritizer.py": [
+        "tests/test_llm_prioritizer_faults.py", "tests/test_llm_providers.py", "tests/test_claude_cli_provider.py",
+        "tests/test_lexical_prioritizer.py", "tests/test_boundaries.py", "tests/test_prompt_and_reply.py",
+    ],
+}
 _BOUNDARY_SWAP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"), ast.Gt: (">", ">="), ast.GtE: (">=", ">")}
 
 
@@ -80,52 +108,99 @@ def boundary_mutants(source: str, rel_file: str) -> list[Mutant]:
     return sorted(found, key=lambda m: (m.lineno, m.col))
 
 
-def run_boundary(timeout: int, workers: int) -> int:
-    """Check every boundary mutant of the package with the suite before and after the boundary tests."""
-    mutants = []
-    for path in sorted((ROOT / "src" / "rtp_tool").glob("*.py")):
-        source = path.read_text(encoding="utf-8")
-        mutants += [(source, m) for m in boundary_mutants(source, f"src/rtp_tool/{path.name}")]
-
+def _killed(jobs: list[tuple[str, Mutant, list[str]]], timeout: int, workers: int) -> list[bool]:
+    """For every (source, mutant, tests) job: does at least one of the tests notice the mutant?"""
     with tempfile.TemporaryDirectory(prefix="rtp_selfmut_") as tmp:
         folders: queue.Queue[Path] = queue.Queue()
         for idx in range(workers):
             _copy_project(Path(tmp) / str(idx))
             folders.put(Path(tmp) / str(idx))
 
-        def outcome(source: str, mutant: Mutant, tests: list[str]) -> str:
+        def check(job: tuple[str, Mutant, list[str]]) -> bool:
+            source, mutant, tests = job
             work = folders.get()
             path = work / mutant.rel_file
             original = path.read_bytes()
             try:
                 path.write_text(apply_mutant(source, mutant), encoding="utf-8", newline="\n")
-                return _run(work, tests, timeout)
+                return _run(work, tests, timeout) != "passed"
             finally:
                 path.write_bytes(original)
                 folders.put(work)
 
-        def check(item: tuple[str, Mutant]) -> dict:
-            source, mutant = item
-            killed_after = outcome(source, mutant, BOUNDARY_TESTS) != "passed"
-            killed_before = outcome(source, mutant, ["tests", *(f"--ignore={t}" for t in BOUNDARY_TESTS)]) != "passed"
-            line = source.split("\n")[mutant.lineno - 1].strip()
-            print(f"  {mutant.mutant_id}: before={killed_before} after={killed_before or killed_after}", flush=True)
-            return {"mutant_id": mutant.mutant_id, "line": line, "original": mutant.original.strip(),
-                    "replacement": mutant.replacement.strip(), "killed_before": killed_before,
-                    "killed_after": killed_before or killed_after}
-
+        for tests in {tuple(job[2]) for job in jobs}:
+            work = folders.get()
+            if _run(work, list(tests), timeout) != "passed":
+                raise RuntimeError(f"not green before mutation: {tests}")
+            folders.put(work)
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            rows = list(pool.map(check, mutants))
+            return list(pool.map(check, jobs))
 
+
+def _describe(source: str, mutant: Mutant) -> dict:
+    return {
+        "mutant_id": mutant.mutant_id,
+        "line": source.split("\n")[mutant.lineno - 1].strip(),
+        "original": mutant.original.strip(),
+        "replacement": mutant.replacement.strip(),
+    }
+
+
+def _save(report: dict, name: str) -> None:
+    out_path = ROOT / "benchmarks" / "results" / name
+    out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"saved {out_path}")
+
+
+def run_boundary(timeout: int, workers: int) -> int:
+    """Check every boundary mutant of the package with the suite before and after the audit."""
+    mutants = []
+    for path in sorted((ROOT / "src" / "rtp_tool").glob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        mutants += [(source, m) for m in boundary_mutants(source, f"src/rtp_tool/{path.name}")]
+    after = _killed([(s, m, FAST_TESTS) for s, m in mutants], timeout, workers)
+    before = _killed([(s, m, EARLIER_TESTS) for s, m in mutants], timeout, workers)
+    rows = [
+        {**_describe(s, m), "killed_before": b, "killed_after": a or b} for (s, m), a, b in zip(mutants, after, before)
+    ]
     report = {
         "total_mutants": len(rows),
         "killed_before": sum(r["killed_before"] for r in rows),
         "killed_after": sum(r["killed_after"] for r in rows),
         "mutants": rows,
     }
-    out_path = ROOT / "benchmarks" / "results" / "self_mutation_boundary.json"
-    out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"boundary mutants killed: {report['killed_before']} -> {report['killed_after']} of {len(rows)}; saved {out_path}")
+    print(f"boundary mutants killed: {report['killed_before']} -> {report['killed_after']} of {len(rows)}")
+    _save(report, "self_mutation_boundary.json")
+    return 0
+
+
+def run_final(timeout: int, workers: int) -> int:
+    """Mutation score of today's code, including the module that talks to the LLM."""
+    jobs, llm_before = [], []
+    for module, tests in FINAL_TARGETS.items():
+        source = (ROOT / "src" / "rtp_tool" / module).read_text(encoding="utf-8")
+        for mutant in generate_mutants(source, f"src/rtp_tool/{module}"):
+            jobs.append((source, mutant, tests))
+            if module == "llm_prioritizer.py":
+                llm_before.append((source, mutant, LLM_EARLIER_TESTS))
+    killed = _killed(jobs, timeout, workers)
+    modules: dict[str, dict] = {}
+    for (_, mutant, _), hit in zip(jobs, killed):
+        entry = modules.setdefault(Path(mutant.rel_file).name, {"mutants": 0, "killed": 0})
+        entry["mutants"] += 1
+        entry["killed"] += hit
+    modules["llm_prioritizer.py"]["killed_before_audit"] = sum(_killed(llm_before, timeout, workers))
+    for module, entry in modules.items():
+        print(f"  {module:<27} {entry}", flush=True)
+    _save(
+        {
+            "modules": modules,
+            "total_mutants": len(jobs),
+            "total_killed": sum(killed),
+            "survivors": [_describe(s, m) for (s, m, _), hit in zip(jobs, killed) if not hit],
+        },
+        "self_mutation_score_final.json",
+    )
     return 0
 
 
@@ -133,7 +208,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--timeout", type=int, default=120)
     parser.add_argument("--boundary", action="store_true", help="Only run the boundary check")
-    parser.add_argument("--workers", type=int, default=3, help="Parallel copies for --boundary")
+    parser.add_argument("--final", action="store_true", help="Only measure today's code, LLM module included")
+    parser.add_argument("--workers", type=int, default=3, help="Parallel copies for --boundary and --final")
     parser.add_argument(
         "--baseline",
         action="store_true",
@@ -142,6 +218,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.boundary:
         return run_boundary(args.timeout, args.workers)
+    if args.final:
+        return run_final(args.timeout, args.workers)
 
     report: dict = {"modules": {}, "survivors": []}
     with tempfile.TemporaryDirectory(prefix="rtp_selfmut_") as tmp:

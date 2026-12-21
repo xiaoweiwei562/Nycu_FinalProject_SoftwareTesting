@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import re
 from unittest.mock import patch
 
@@ -15,7 +16,9 @@ from rtp_tool.diff_parser import DiffResult
 from rtp_tool.lexical_prioritizer import name_overlap_score
 from rtp_tool.llm_prioritizer import (
     LLMConfig,
+    LLMResponse,
     _extract_diff_keywords,
+    _shorten_nodeid_for_display,
     build_prompt,
     prioritize_by_llm,
     validate_and_parse_response,
@@ -105,3 +108,57 @@ def test_other_http_errors_are_not_retried(status: int):
         res = prioritize_by_llm(CODE, rule, ["t1"], config=LLMConfig(provider="openai", api_key="k"))
     assert post.call_count == 1
     assert res.fallback_reason.startswith(f"http_error: {status}")
+
+
+# ---- added after measuring the mutation score of this module (97 of 174 mutants were noticed before) ----
+
+def test_names_are_shown_without_the_folders_above_tests():
+    assert _shorten_nodeid_for_display("a/b/tests/test_x.py::test_1") == "tests/test_x.py::test_1"
+    assert _shorten_nodeid_for_display("tests/tests/test_x.py::test_1") == "tests/test_x.py::test_1"
+
+
+def test_first_word_of_a_changed_line_is_read_completely():
+    assert _extract_diff_keywords("+alpha = 1\n-beta = 2\n") == {"alpha", "beta"}
+
+
+def test_attached_source_is_exactly_the_requested_test(tmp_path: Path):
+    (tmp_path / "test_x.py").write_text(
+        "LIMIT = 1\n\n\ndef test_first():\n    assert 'first'\n\n\n"
+        "def test_second(x):\n    y = x\n    assert 'second'\n\n\n"
+        "class TestGroup:\n    def test_first(self):\n        assert 'in class'\n",
+        encoding="utf-8",
+    )
+    prompt, _ = build_prompt(CODE, ["test_x.py::test_second[a-b]"], {}, repo_path=tmp_path)
+    assert "def test_second(x):\n    y = x\n    assert 'second'\n```" in prompt
+    assert "test_first" not in prompt
+    in_class, _ = build_prompt(CODE, ["test_x.py::TestGroup::test_first"], {}, repo_path=tmp_path)
+    assert "assert 'in class'" in in_class
+    assert "assert 'first'" not in in_class
+
+
+def test_a_candidate_without_a_score_is_shown_with_zero_lines():
+    assert "1. t::a (lines=0)" in build_prompt(CODE, ["t::a"], {})[0]
+
+
+@pytest.mark.parametrize("host", ["http://localhost:11434/v1", "http://127.0.0.1:8000/v1"])
+def test_local_server_needs_no_key_and_missing_usage_counts_as_zero_tokens(host: str, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    good = _reply(200, json.dumps({"choices": [{"message": {"content": '{"ordered_ids": [1]}'}}]}))
+    rule = PrioritizationResult(strategy="rule", ordered_tests=["t1"], candidates=["t1"])
+    with patch("rtp_tool.llm_prioritizer.requests.post", return_value=good) as post:
+        local = prioritize_by_llm(CODE, rule, ["t1"], config=LLMConfig(provider="openai", base_url=host))
+        remote = prioritize_by_llm(CODE, rule, ["t1"], config=LLMConfig(provider="openai", base_url="https://api.example/v1"))
+    assert (local.fallback_used, local.prompt_tokens, local.completion_tokens) == (False, 0, 0)
+    assert "Authorization" not in post.call_args.kwargs["headers"]
+    assert post.call_count == 1
+    assert remote.fallback_used is True
+
+
+def test_mock_provider_needs_a_function_and_a_function_replaces_any_provider(tmp_path: Path):
+    rule = PrioritizationResult(strategy="rule", ordered_tests=["t1", "t2"], candidates=["t1", "t2"])
+    assert prioritize_by_llm(CODE, rule, ["t1", "t2"], config=LLMConfig(provider="mock")).fallback_used is True
+    config = LLMConfig(provider="groq", api_key="k", audit_dir=tmp_path / "new" / "folder")
+    res = prioritize_by_llm(CODE, rule, ["t1", "t2"], config=config, mock_fn=lambda _: LLMResponse('{"ordered_ids": [2]}'))
+    assert res.ordered_tests == ["t2", "t1"]
+    log = json.loads(Path(res.audit_log_path).read_text(encoding="utf-8"))
+    assert (log["prompt_tokens"], log["completion_tokens"], log["fallback_used"]) == (0, 0, False)

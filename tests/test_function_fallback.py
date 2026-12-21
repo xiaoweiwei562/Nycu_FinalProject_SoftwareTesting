@@ -67,8 +67,15 @@ def test_fault_missing_or_broken_base_file_changes_nothing():
     diff = DiffResult(changed_code_lines={"m.py": {8}}, diff_category="code_change")
     for source in (None, "def broken(:\n"):
         assert widen_to_functions(diff, COVERAGE, lambda _path, text=source: text) is diff
-    renamed = DiffResult(renamed_code_files={"m.py"}, diff_category="code_change")
-    assert widen_to_functions(renamed, COVERAGE, {"m.py": SOURCE}.get) is renamed
+    for lines in ({}, {"m.py": {8}}):
+        renamed = DiffResult(changed_code_lines=lines, renamed_code_files={"m.py"}, diff_category="code_change")
+        assert widen_to_functions(renamed, COVERAGE, {"m.py": SOURCE}.get) is renamed
+
+
+def test_reason_says_whether_the_changed_line_or_its_function_was_covered():
+    names = ["t::other", "t::outer", "t::inner"]
+    assert prioritize_by_rule(_widen(13), COVERAGE, names).reasons["t::outer"] == "covers 1 changed line(s)"
+    assert prioritize_by_rule(_widen(8), COVERAGE, names).reasons["t::inner"] == "covers 2 line(s) of the changed function"
 
 
 def test_cli_finds_tests_for_a_changed_default_argument(tmp_path: Path, capsys):

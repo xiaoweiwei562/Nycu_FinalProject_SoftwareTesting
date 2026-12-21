@@ -1,0 +1,159 @@
+{
+  "modules": {
+    "rule_prioritizer.py": {
+      "mutants": 25,
+      "killed": 21,
+      "mutation_score": 0.84
+    },
+    "lexical_prioritizer.py": {
+      "mutants": 11,
+      "killed": 8,
+      "mutation_score": 0.7273
+    },
+    "hybrid_prioritizer.py": {
+      "mutants": 20,
+      "killed": 18,
+      "mutation_score": 0.9
+    },
+    "metrics.py": {
+      "mutants": 20,
+      "killed": 20,
+      "mutation_score": 1.0
+    },
+    "diff_parser.py": {
+      "mutants": 34,
+      "killed": 31,
+      "mutation_score": 0.9118
+    },
+    "mutation.py": {
+      "mutants": 72,
+      "killed": 72,
+      "mutation_score": 1.0
+    }
+  },
+  "survivors": [
+    {
+      "rel_file": "src/rtp_tool/rule_prioritizer.py",
+      "lineno": 46,
+      "col": 56,
+      "end_col": 57,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:46:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/rule_prioritizer.py",
+      "lineno": 55,
+      "col": 56,
+      "end_col": 57,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:55:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/rule_prioritizer.py",
+      "lineno": 80,
+      "col": 56,
+      "end_col": 57,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:80:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/rule_prioritizer.py",
+      "lineno": 96,
+      "col": 52,
+      "end_col": 53,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:96:52:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/lexical_prioritizer.py",
+      "lineno": 17,
+      "col": 56,
+      "end_col": 59,
+      "operator": "CONST_INT",
+      "original": "300",
+      "replacement": "301",
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:17:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/lexical_prioritizer.py",
+      "lineno": 44,
+      "col": 56,
+      "end_col": 57,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:44:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/lexical_prioritizer.py",
+      "lineno": 64,
+      "col": 52,
+      "end_col": 53,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:64:52:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/hybrid_prioritizer.py",
+      "lineno": 36,
+      "col": 56,
+      "end_col": 57,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/hybrid_prioritizer.py:36:56:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/hybrid_prioritizer.py",
+      "lineno": 70,
+      "col": 52,
+      "end_col": 53,
+      "operator": "CONST_INT",
+      "original": "6",
+      "replacement": "7",
+      "mutant_id": "src/rtp_tool/hybrid_prioritizer.py:70:52:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/diff_parser.py",
+      "lineno": 59,
+      "col": 22,
+      "end_col": 27,
+      "operator": "CONST_BOOL",
+      "original": "False",
+      "replacement": "True",
+      "mutant_id": "src/rtp_tool/diff_parser.py:59:22:CONST_BOOL"
+    },
+    {
+      "rel_file": "src/rtp_tool/diff_parser.py",
+      "lineno": 81,
+      "col": 89,
+      "end_col": 90,
+      "operator": "CONST_INT",
+      "original": "1",
+      "replacement": "2",
+      "mutant_id": "src/rtp_tool/diff_parser.py:81:89:CONST_INT"
+    },
+    {
+      "rel_file": "src/rtp_tool/diff_parser.py",
+      "lineno": 130,
+      "col": 13,
+      "end_col": 17,
+      "operator": "CONST_BOOL",
+      "original": "True",
+      "replacement": "False",
+      "mutant_id": "src/rtp_tool/diff_parser.py:130:13:CONST_BOOL"
+    }
+  ],
+  "total_mutants": 182,
+  "total_killed": 170,
+  "mutation_score": 0.9341
+}

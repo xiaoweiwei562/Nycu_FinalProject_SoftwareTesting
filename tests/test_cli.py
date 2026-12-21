@@ -4,7 +4,10 @@ import json
 from pathlib import Path
 import subprocess
 
+import pytest
+
 from rtp_tool.cli import main
+from rtp_tool.rule_prioritizer import PrioritizationResult
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -64,6 +67,58 @@ def test_cli_full_workflow(tmp_path: Path, capsys):
     assert rc == 0
     pri_data = json.loads(pri_out.read_text(encoding="utf-8"))
     assert pri_data["candidates"] == ["tests/test_logic.py::test_dec"]
+
+    # prioritize subcommand (lexical baseline, no LLM call)
+    lex_out = tmp_path / "lex.json"
+    rc = main(
+        [
+            "prioritize",
+            "--repo",
+            str(repo),
+            "--strategy",
+            "lexical",
+            "--coverage-map",
+            str(cov_file),
+            "--output",
+            str(lex_out),
+        ]
+    )
+    assert rc == 0
+    lex_data = json.loads(lex_out.read_text(encoding="utf-8"))
+    assert lex_data["strategy"] == "lexical"
+    assert lex_data["candidates"] == ["tests/test_logic.py::test_dec"]
+
+    # prioritize subcommand (rrf) with the LLM call replaced by a stub, so CI needs no API key
+    def _stub_llm(diff, rule_result, all_tests, config=None, repo_path=None):
+        return PrioritizationResult(
+            strategy="llm",
+            ordered_tests=list(rule_result.ordered_tests),
+            candidates=list(rule_result.candidates),
+            latency_sec=0.01,
+        )
+
+    rrf_out = tmp_path / "rrf.json"
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("rtp_tool.cli.prioritize_by_llm", _stub_llm)
+        rc = main(
+            [
+                "prioritize",
+                "--repo",
+                str(repo),
+                "--strategy",
+                "rrf",
+                "--provider",
+                "groq",
+                "--coverage-map",
+                str(cov_file),
+                "--output",
+                str(rrf_out),
+            ]
+        )
+    assert rc == 0
+    rrf_data = json.loads(rrf_out.read_text(encoding="utf-8"))
+    assert rrf_data["strategy"] == "rrf"
+    assert rrf_data["ordered_tests"][0] == "tests/test_logic.py::test_dec"
 
     # run subcommand (original)
     run_out = tmp_path / "run.json"

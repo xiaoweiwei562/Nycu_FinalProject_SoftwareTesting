@@ -11,6 +11,8 @@ import time
 
 from .coverage_mapper import CoverageMap, build_coverage_map
 from .diff_parser import get_git_diff, parse_unified_diff
+from .hybrid_prioritizer import prioritize_by_rrf
+from .lexical_prioritizer import prioritize_by_lexical
 from .llm_prioritizer import LLMConfig, prioritize_by_llm
 from .metrics import aggregate_runs, compute_metrics
 from .pytest_runner import collect_tests, run_ordered_tests
@@ -79,7 +81,11 @@ def _prioritize_once(
         overhead = diff_sec + rule_res.latency_sec
         return rule_res, overhead
 
-    if args.strategy == "llm":
+    if args.strategy == "lexical":
+        lex_res = prioritize_by_lexical(diff, rule_res, all_tests)
+        return lex_res, diff_sec + rule_res.latency_sec + lex_res.latency_sec
+
+    if args.strategy in ("llm", "rrf"):
         cfg = LLMConfig(
             provider=args.provider,
             model=args.model,
@@ -95,6 +101,9 @@ def _prioritize_once(
             repo_path=repo,
         )
         overhead = diff_sec + rule_res.latency_sec + llm_res.latency_sec
+        if args.strategy == "rrf":
+            rrf_res = prioritize_by_rrf(rule_res, llm_res, all_tests)
+            return rrf_res, overhead + rrf_res.latency_sec
         return llm_res, overhead
 
     raise ValueError(f"Unsupported strategy: {args.strategy}")
@@ -189,7 +198,7 @@ def _add_common_prioritize_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--repo", required=True, help="Path to target git repository")
     parser.add_argument(
         "--strategy",
-        choices=["original", "rule", "llm"],
+        choices=["original", "rule", "lexical", "llm", "rrf"],
         default="rule",
         help="Prioritization strategy",
     )

@@ -13,8 +13,26 @@ import argparse
 import json
 
 from rtp_tool.metrics import compute_metrics
-from rtp_tool.pytest_runner import run_ordered_tests
+from rtp_tool.pytest_runner import collect_tests, run_ordered_tests
 from run_mutation_study import DEFAULT_REPO, OUT_DIR, PYTEST_ARGS, _Applied, _bundle_path, _load_cases, _mutant_from
+
+
+def _names_on_this_machine(stored: list[str]) -> dict[str, str]:
+    """Map stored test names to the ones collected here.
+
+    A few parametrized names contain values that look different on another
+    platform. Those are matched by their place in the default order.
+    """
+    current = collect_tests(DEFAULT_REPO, pytest_args=PYTEST_ARGS)
+    if len(current) != len(stored):
+        raise SystemExit(f"expected {len(stored)} tests, found {len(current)}; is TOMLKit at the commit named in the README?")
+    known = set(stored)
+    for old, new in zip(stored, current):
+        if old != new:
+            if new in known:
+                raise SystemExit(f"the default order differs from the stored one at {new}")
+            print(f"named differently here: {old!r} -> {new!r}")
+    return dict(zip(stored, current))
 
 
 def main() -> int:
@@ -29,6 +47,7 @@ def main() -> int:
     claude = json.loads((OUT_DIR / "claude" / "orders.json").read_text(encoding="utf-8"))
     all_tests = json.loads((OUT_DIR / "all_tests.json").read_text(encoding="utf-8"))
 
+    name = _names_on_this_machine(all_tests)
     different = 0
     print(f"{'case':<8}{'order':<12}{'first failure':>14}{'APFD':>10}   stored result")
     for case_id in args.cases:
@@ -43,8 +62,8 @@ def main() -> int:
         with _Applied(DEFAULT_REPO, _mutant_from(cases[case_id])):
             for strategy, head in heads.items():
                 chosen = set(head)
-                order = head + [t for t in all_tests if t not in chosen]
-                metrics = compute_metrics(run_ordered_tests(DEFAULT_REPO, order, pytest_args=PYTEST_ARGS), head)
+                order = [name[t] for t in head + [t for t in all_tests if t not in chosen]]
+                metrics = compute_metrics(run_ordered_tests(DEFAULT_REPO, order, pytest_args=PYTEST_ARGS), order)
                 expected = stored[case_id][strategy]["runs"][0]
                 same = (metrics.first_fail_rank, metrics.apfd) == (expected["first_fail_rank"], expected["apfd"])
                 different += not same

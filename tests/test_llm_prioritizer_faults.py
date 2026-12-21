@@ -200,3 +200,37 @@ def test_prompt_extracts_test_snippet_and_truncates_diff(tmp_path: Path):
 def test_estimate_cost_usd():
     assert estimate_cost_usd("deepseek-chat", 1_000_000, 1_000_000) == 1.37
     assert estimate_cost_usd("mock-model", 500, 500) == 0.0
+
+
+def _http_response(status: int, payload: dict | None = None, retry_after: str | None = None) -> requests.Response:
+    resp = requests.Response()
+    resp.status_code, resp.url = status, "https://api.groq.com/openai/v1/chat/completions"
+    resp._content = json.dumps(payload or {}).encode("utf-8")
+    if retry_after is not None:
+        resp.headers["Retry-After"] = retry_after
+    return resp
+
+
+def test_rate_limit_is_retried_after_the_requested_wait():
+    diff, rule_res = _make_inputs()
+    good = {"choices": [{"message": {"content": '{"ordered_ids": [3]}'}}], "usage": {"prompt_tokens": 7}}
+    replies = [_http_response(429, retry_after="2.5"), _http_response(429), _http_response(200, good)]
+    with patch("rtp_tool.llm_prioritizer.requests.post", side_effect=replies) as post, \
+            patch("rtp_tool.llm_prioritizer.time.sleep") as sleep:
+        res = prioritize_by_llm(diff, rule_res, ALL_TESTS, config=LLMConfig(provider="groq", api_key="k"))
+    assert [c.args[0] for c in sleep.call_args_list] == [2.5, 20.0]
+    assert post.call_count == 3
+    assert res.fallback_used is False
+    assert res.ordered_tests[0] == "tests/test_b.py::test_3"
+
+
+def test_rate_limit_falls_back_after_two_retries_and_caps_the_wait():
+    diff, rule_res = _make_inputs()
+    replies = [_http_response(429, retry_after="3600") for _ in range(3)]
+    with patch("rtp_tool.llm_prioritizer.requests.post", side_effect=replies), \
+            patch("rtp_tool.llm_prioritizer.time.sleep") as sleep:
+        res = prioritize_by_llm(diff, rule_res, ALL_TESTS, config=LLMConfig(provider="groq", api_key="k"))
+    assert [c.args[0] for c in sleep.call_args_list] == [30.0, 30.0]
+    assert res.fallback_used is True
+    assert res.fallback_reason.startswith("http_error: 429")
+    assert res.ordered_tests == rule_res.ordered_tests

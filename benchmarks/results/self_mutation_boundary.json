@@ -1,10 +1,10 @@
 {
-  "total_mutants": 22,
+  "total_mutants": 23,
   "killed_before": 11,
   "killed_after": 21,
   "mutants": [
     {
-      "mutant_id": "src/rtp_tool/cli.py:196:38:BOUNDARY",
+      "mutant_id": "src/rtp_tool/cli.py:227:38:BOUNDARY",
       "line": "\"fallback_used\": fallback_runs > 0,",
       "original": ">",
       "replacement": ">=",
@@ -12,7 +12,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/diff_parser.py:89:28:BOUNDARY",
+      "mutant_id": "src/rtp_tool/diff_parser.py:97:28:BOUNDARY",
       "line": "if new_count > 0:",
       "original": ">",
       "replacement": ">=",
@@ -20,7 +20,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:64:19:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:65:19:BOUNDARY",
       "line": "if len(cleaned) > max_len:",
       "original": ">",
       "replacement": ">=",
@@ -28,7 +28,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:77:36:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:78:36:BOUNDARY",
       "line": "if len(part) >= 3 and part not in _STOP_WORDS:",
       "original": ">=",
       "replacement": ">",
@@ -36,7 +36,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:86:32:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:87:32:BOUNDARY",
       "line": "if len(part) >= 3 and part not in _STOP_WORDS:",
       "original": ">=",
       "replacement": ">",
@@ -44,7 +44,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:102:22:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:103:22:BOUNDARY",
       "line": "if len(candidates) <= max_count:",
       "original": "<=",
       "replacement": "<",
@@ -52,7 +52,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:185:40:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:186:40:BOUNDARY",
       "line": "class_part = parts[-2] if len(parts) >= 3 else None",
       "original": ">=",
       "replacement": ">",
@@ -60,7 +60,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:216:19:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:217:19:BOUNDARY",
       "line": "if len(snippet) > max_chars:",
       "original": ">",
       "replacement": ">=",
@@ -68,7 +68,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:236:21:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:243:21:BOUNDARY",
       "line": "if len(diff_text) > cfg.max_diff_chars:",
       "original": ">",
       "replacement": ">=",
@@ -76,7 +76,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:239:73:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:246:73:BOUNDARY",
       "line": "include_snippets = cfg.include_test_source and len(prompt_candidates) <= cfg.max_candidates_with_source",
       "original": "<=",
       "replacement": "<",
@@ -84,7 +84,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:332:74:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:339:74:BOUNDARY",
       "line": "if isinstance(item, bool) or not isinstance(item, int) or item < 1 or item > max_id:",
       "original": "<",
       "replacement": "<=",
@@ -92,7 +92,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:332:86:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:339:86:BOUNDARY",
       "line": "if isinstance(item, bool) or not isinstance(item, int) or item < 1 or item > max_id:",
       "original": ">",
       "replacement": ">=",
@@ -100,7 +100,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:342:24:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:349:24:BOUNDARY",
       "line": "if 1 <= idx <= max_id:",
       "original": "<=",
       "replacement": "<",
@@ -108,7 +108,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/llm_prioritizer.py:342:31:BOUNDARY",
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:349:31:BOUNDARY",
       "line": "if 1 <= idx <= max_id:",
       "original": "<=",
       "replacement": "<",
@@ -116,7 +116,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/metrics.py:74:8:BOUNDARY",
+      "mutant_id": "src/rtp_tool/metrics.py:78:8:BOUNDARY",
       "line": "if n <= 0 or m <= 0:",
       "original": "<=",
       "replacement": "<",
@@ -124,7 +124,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/metrics.py:74:18:BOUNDARY",
+      "mutant_id": "src/rtp_tool/metrics.py:78:18:BOUNDARY",
       "line": "if n <= 0 or m <= 0:",
       "original": "<=",
       "replacement": "<",
@@ -132,7 +132,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/metrics.py:89:46:BOUNDARY",
+      "mutant_id": "src/rtp_tool/metrics.py:93:46:BOUNDARY",
       "line": "top5_hits = sum(1 for r in fail_ranks if r <= 5)",
       "original": "<=",
       "replacement": "<",
@@ -140,7 +140,7 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/metrics.py:90:71:BOUNDARY",
+      "mutant_id": "src/rtp_tool/metrics.py:94:71:BOUNDARY",
       "line": "top5_ratio = round(top5_hits / total_failures, 6) if total_failures > 0 else 0.0",
       "original": ">",
       "replacement": ">=",
@@ -172,7 +172,15 @@
       "killed_after": true
     },
     {
-      "mutant_id": "src/rtp_tool/rule_prioritizer.py:73:18:BOUNDARY",
+      "mutant_id": "src/rtp_tool/pytest_runner.py:242:57:BOUNDARY",
+      "line": "stopped_early=stop_on_first_fail and len(records) < len(ordered_nodeids),",
+      "original": "<",
+      "replacement": "<=",
+      "killed_before": false,
+      "killed_after": false
+    },
+    {
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:74:18:BOUNDARY",
       "line": "if overlap > 0:",
       "original": ">",
       "replacement": ">=",

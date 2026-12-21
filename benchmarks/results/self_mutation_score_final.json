@@ -1,0 +1,357 @@
+{
+  "modules": {
+    "rule_prioritizer.py": {
+      "mutants": 25,
+      "killed": 21
+    },
+    "lexical_prioritizer.py": {
+      "mutants": 11,
+      "killed": 8
+    },
+    "hybrid_prioritizer.py": {
+      "mutants": 20,
+      "killed": 18
+    },
+    "metrics.py": {
+      "mutants": 20,
+      "killed": 20
+    },
+    "diff_parser.py": {
+      "mutants": 36,
+      "killed": 32
+    },
+    "mutation.py": {
+      "mutants": 71,
+      "killed": 71
+    },
+    "additional_prioritizer.py": {
+      "mutants": 19,
+      "killed": 13
+    },
+    "function_fallback.py": {
+      "mutants": 13,
+      "killed": 12
+    },
+    "llm_prioritizer.py": {
+      "mutants": 174,
+      "killed": 142,
+      "killed_before_audit": 97
+    }
+  },
+  "total_mutants": 389,
+  "total_killed": 337,
+  "survivors": [
+    {
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:46:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:55:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:81:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/rule_prioritizer.py:98:52:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:17:56:CONST_INT",
+      "line": "short = _shorten_nodeid_for_display(nodeid, max_len=300).lower()",
+      "original": "300",
+      "replacement": "301"
+    },
+    {
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:46:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/lexical_prioritizer.py:66:52:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/hybrid_prioritizer.py:36:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/hybrid_prioritizer.py:70:52:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/diff_parser.py:29:33:CONST_BOOL",
+      "line": "widened_to_functions: bool = False",
+      "original": "False",
+      "replacement": "True"
+    },
+    {
+      "mutant_id": "src/rtp_tool/diff_parser.py:64:22:CONST_BOOL",
+      "line": "current_is_code = False",
+      "original": "False",
+      "replacement": "True"
+    },
+    {
+      "mutant_id": "src/rtp_tool/diff_parser.py:93:89:CONST_INT",
+      "line": "new_count = int(hunk_match.group(4)) if hunk_match.group(4) is not None else 1",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/diff_parser.py:152:13:CONST_BOOL",
+      "line": "text=True,",
+      "original": "True",
+      "replacement": "False"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:17:16:CONST_INT",
+      "line": "value = 0",
+      "original": "0",
+      "replacement": "1"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:20:25:CONST_INT",
+      "line": "value |= 1 << bit_of.setdefault((rel_file, line), len(bit_of))",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:47:49:ARITH",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "-",
+      "replacement": "+"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:47:56:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:76:45:ARITH",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "-",
+      "replacement": "+"
+    },
+    {
+      "mutant_id": "src/rtp_tool/additional_prioritizer.py:76:52:CONST_INT",
+      "line": "latency_sec=round(time.perf_counter() - t0, 6),",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/function_fallback.py:19:54:CONST_BOOL",
+      "line": "cwd=str(repo_path), capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\",",
+      "original": "True",
+      "replacement": "False"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:63:51:CONST_INT",
+      "line": "cleaned = \"tests/\" + cleaned.split(marker, 1)[1]",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:113:60:CONST_INT",
+      "line": "short = _shorten_nodeid_for_display(nodeid, max_len=200).lower()",
+      "original": "200",
+      "replacement": "201"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:132:22:CONST_INT",
+      "line": "max_tokens: int = 4096",
+      "original": "4096",
+      "replacement": "4097"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:134:26:CONST_INT",
+      "line": "max_diff_chars: int = 3000",
+      "original": "3000",
+      "replacement": "3001"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:135:34:CONST_INT",
+      "line": "max_test_snippet_chars: int = 250",
+      "original": "250",
+      "replacement": "251"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:136:36:CONST_INT",
+      "line": "max_candidates_in_prompt: int = 120",
+      "original": "120",
+      "replacement": "121"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:139:24:CONST_INT",
+      "line": "top_k_output: int = 15",
+      "original": "15",
+      "replacement": "16"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:162:89:CONST_INT",
+      "line": "return round((prompt_tokens * in_rate + completion_tokens * out_rate) / 1_000_000.0, 8)",
+      "original": "8",
+      "replacement": "9"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:185:37:CONST_INT",
+      "line": "func_part = parts[-1].split(\"[\", 1)[0]",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:202:80:BOOL",
+      "line": "if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == func_part:",
+      "original": "and",
+      "replacement": "or"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:214:40:CONST_INT",
+      "line": "start = max(0, target_node.lineno - 1)",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:215:50:ARITH",
+      "line": "end = getattr(target_node, \"end_lineno\", start + 15) or (start + 15)",
+      "original": "+",
+      "replacement": "-"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:215:53:CONST_INT",
+      "line": "end = getattr(target_node, \"end_lineno\", start + 15) or (start + 15)",
+      "original": "15",
+      "replacement": "16"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:215:66:ARITH",
+      "line": "end = getattr(target_node, \"end_lineno\", start + 15) or (start + 15)",
+      "original": "+",
+      "replacement": "-"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:215:69:CONST_INT",
+      "line": "end = getattr(target_node, \"end_lineno\", start + 15) or (start + 15)",
+      "original": "15",
+      "replacement": "16"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:360:61:CONST_INT",
+      "line": "raise ValueError(f\"unknown_test_names: {unknown[:3]}\")",
+      "original": "3",
+      "replacement": "4"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:420:59:CONST_INT",
+      "line": "prompt_tokens=int(usage.get(\"promptTokenCount\") or 0),",
+      "original": "0",
+      "replacement": "1"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:421:67:CONST_INT",
+      "line": "completion_tokens=int(usage.get(\"candidatesTokenCount\") or 0),",
+      "original": "0",
+      "replacement": "1"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:463:60:CONST_INT",
+      "line": "if retry_after and retry_after.replace(\".\", \"\", 1).isdigit()",
+      "original": "1",
+      "replacement": "2"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:510:31:CONST_BOOL",
+      "line": "capture_output=True,",
+      "original": "True",
+      "replacement": "False"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:511:21:CONST_BOOL",
+      "line": "text=True,",
+      "original": "True",
+      "replacement": "False"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:526:61:CONST_INT",
+      "line": "detail = (proc.stderr or proc.stdout or \"\").strip()[:200]",
+      "original": "200",
+      "replacement": "201"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:529:84:CONST_INT",
+      "line": "detail = str(body.get(\"result\", body) if isinstance(body, dict) else body)[:200]",
+      "original": "200",
+      "replacement": "201"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:559:36:CONST_INT",
+      "line": "return f\" | server said: {text[:200]}\" if text else \"\"",
+      "original": "200",
+      "replacement": "201"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:566:50:CONST_INT",
+      "line": "out_path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding=\"utf-8\")",
+      "original": "2",
+      "replacement": "3"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:566:66:CONST_BOOL",
+      "line": "out_path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding=\"utf-8\")",
+      "original": "False",
+      "replacement": "True"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:605:20:CONST_INT",
+      "line": "prompt_tokens = 0",
+      "original": "0",
+      "replacement": "1"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:606:24:CONST_INT",
+      "line": "completion_tokens = 0",
+      "original": "0",
+      "replacement": "1"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:660:43:ARITH",
+      "line": "latency_sec = round(time.perf_counter() - t0, 6)",
+      "original": "-",
+      "replacement": "+"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:660:50:CONST_INT",
+      "line": "latency_sec = round(time.perf_counter() - t0, 6)",
+      "original": "6",
+      "replacement": "7"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:662:29:CONST_INT",
+      "line": "round(reported_cost, 8)",
+      "original": "8",
+      "replacement": "9"
+    },
+    {
+      "mutant_id": "src/rtp_tool/llm_prioritizer.py:681:46:CONST_INT",
+      "line": "\"parsed_order_head\": final_order[:20],",
+      "original": "20",
+      "replacement": "21"
+    }
+  ]
+}

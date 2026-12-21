@@ -22,6 +22,7 @@ COLORS = {
     "lexical": "#B45309",
     "llm_20b": "#475569",
     "llm_120b": "#0F766E",
+    "llm_claude": "#7C3AED",
     "rrf_120b": "#0E7490",
     "rrf_20b": "#64748B",
 }
@@ -31,6 +32,7 @@ LABELS = {
     "lexical": "name overlap\n(no LLM)",
     "llm_20b": "llm 20B",
     "llm_120b": "llm 120B",
+    "llm_claude": "llm Claude\nSonnet 5.5",
     "rrf_120b": "RRF\n(rule + 120B)",
     "rrf_20b": "RRF\n(rule + 20B)",
 }
@@ -51,23 +53,30 @@ def fig6_study1_name_overlap(summary: dict, out_path: Path) -> None:
     rows = summary["study1_fix_commit_replay"]["cases"]
     labels = ["#" + r["case_id"].split("_")[1] for r in rows]
     x = np.arange(len(rows))
-    w = 0.27
-    fig, ax = plt.subplots(figsize=(11.2, 4.2), dpi=300, facecolor="#FFFFFF")
     series = [("rule", "rule_rank", "rule (line overlap)"), ("lexical", "lexical_rank", "name overlap (no LLM)"),
               ("llm_120b", "llm_rank", "llm (gpt-oss-120b)")]
+    if "claude_rank" in rows[0]:
+        series.append(("llm_claude", "claude_rank", "llm (Claude Sonnet 5.5)"))
+    w = 0.8 / len(series)
+    fig, ax = plt.subplots(figsize=(11.2, 4.2), dpi=300, facecolor="#FFFFFF")
     for i, (key, col, label) in enumerate(series):
         vals = [r[col] for r in rows]
-        bars = ax.bar(x + (i - 1) * w, vals, width=w, color=COLORS[key], label=label)
+        offset = (i - (len(series) - 1) / 2) * w
+        bars = ax.bar(x + offset, vals, width=w, color=COLORS[key], label=label)
         for bar, val in zip(bars, vals):
             ax.text(bar.get_x() + bar.get_width() / 2, val * 1.12, f"{val:.0f}", ha="center", va="bottom",
-                    fontsize=7, color=COLORS[key])
+                    fontsize=6.2, color=COLORS[key])
+    for i, r in enumerate(rows):
+        if r["candidate_count"] == 0:
+            ax.text(i, r["rule_rank"] * 1.9, "0 candidates:\nall fall back to\noriginal order", ha="center",
+                    va="bottom", fontsize=6.5, color="#64748B")
     ax.set_yscale("log")
-    ax.set_ylim(0.8, 1500)
+    ax.set_ylim(0.8, 4000)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("First-Fail Rank (log scale, lower is better)", color="#334155")
     ax.set_title("Study 1 (fix-commit replay): first-fail rank per case", fontsize=12.5, color="#111827", pad=26)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=9.5)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, fontsize=9)
     _style(ax)
     fig.tight_layout()
     fig.savefig(out_path, facecolor="#FFFFFF")
@@ -76,7 +85,7 @@ def fig6_study1_name_overlap(summary: dict, out_path: Path) -> None:
 
 def fig7_study2_seeded(summary: dict, mutation: dict, out_path: Path) -> None:
     s2 = summary["study2_seeded_regressions"]
-    strategies = [s for s in ("original", "rule", "lexical", "llm_20b", "llm_120b", "rrf_120b") if s in s2["per_strategy"]]
+    strategies = [s for s in ("original", "rule", "lexical", "llm_20b", "llm_120b", "llm_claude", "rrf_120b") if s in s2["per_strategy"]]
     n = s2["num_cases"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.6), dpi=300, facecolor="#FFFFFF",
                                    gridspec_kw={"width_ratios": [1.0, 1.0]})

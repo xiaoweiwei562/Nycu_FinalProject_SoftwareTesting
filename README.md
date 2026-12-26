@@ -60,7 +60,7 @@ rtp-tool run --repo /path/to/project --strategy rule --coverage-map cov.json --o
 
 - `prioritize` 只列出順序，不跑測試；`benchmark --runs 3` 會重複跑幾次取中位數
 - 要傳參數給 pytest 用 `--pytest-args`。例如 TOMLKit 的 `tests/test_toml_tests.py` 需要另外下載的資料，要寫 `--pytest-args "--ignore=tests/test_toml_tests.py"`
-- 離開碼跟 pytest 一樣好判斷：`0` 全部通過、`1` 有測試失敗、`2` 工具沒辦法執行 (例如 import 失敗、coverage 檔不存在)
+- exit code 跟 pytest 一樣好判斷：`0` 全部通過、`1` 有測試失敗、`2` 工具沒辦法執行 (例如 import 失敗、coverage 檔不存在)
 - 預設跟 `HEAD` 比，所以還沒 commit 的改動都算。要跟別的版本比用 `--base-ref`
 
 ### 3. 用 LLM 排
@@ -94,11 +94,10 @@ coverage report -m
 | Study 1: TOMLKit 的 12 個歷史 commit | 0.46 | 0.90 | 0.90 | 0.92 | 0.93 | 0.94 |
 | Study 2: 33 個改壞一行的案例 | 0.371 | 0.964 | 0.973 | 0.967 | 0.971 | 0.972 |
 
-1. **最有用的是 coverage 篩選**，兩個實驗都從 0.4 左右拉到 0.9 以上，不用花錢
-2. **LLM 沒有不可取代的優勢**
-   - Study 1 的 60 個失敗測試全部是跟修正一起寫的，名稱就是線索，所以只比對名稱就能做到大半
-   - Study 2 只用原本就在的測試。Claude 對 `rule` 是 18 勝 11 平 4 負 (p = 0.006，校正後 0.07)，有跡象，還不能下定論；對不用 LLM 的 `additional` 是 16 勝 11 平 6 負 (p = 0.15)，分不出高下
-3. **問 LLM 每次要多等 5 到 11 秒**，TOMLKit 整套測試 1 到 2 秒就跑完，這種專案直接全部跑完就好
+- 光用 coverage 篩選，平均分數就從 0.46 升到 0.90 (Study 1)、從 0.37 升到 0.96 (Study 2)，不用花錢
+- Study 1 的 60 個失敗測試全部是跟修正一起寫的，名稱就是線索，所以 LLM 的領先大半靠名稱，只比對名稱的 `lexical` 也有 0.92
+- Study 2 只用原本就在的測試。Claude 對 `rule` 是 18 勝 11 平 4 負 (p = 0.006，校正後 0.07)，有跡象，還不能下定論；對不用 LLM 的 `additional` 是 16 勝 11 平 6 負 (p = 0.15)，分不出高下
+- 問 LLM 每次要多等大約 5 到 11 秒，TOMLKit 整套測試 1 到 2 秒就跑完，這種專案直接全部跑完就好
 
 ![Study 1](docs/figures/fig6_study1_ranks.png)
 
@@ -110,6 +109,7 @@ coverage report -m
 
 - 只有一個專案，測試又小又快；測試要跑很久的專案會不會划算，這次沒有量
 - Study 2 每次只改一行，比真實的錯簡單
+- 沒有直接跟 pytest-testmon 這類現成的工具比
 - 實驗時 LLM 看不到測試的程式碼。附上程式碼的功能當時因為路徑不對沒有生效，後來才修好，所以重跑實驗的腳本預設不附 (要附加上 `--with-test-source`)
 - 案例 #07 跟 mut_20 改的是函式的預設參數，實驗當時找不到候選。後來 `rtp-tool` 指令已經補上處理 (改用整個函式找測試)，實驗腳本維持原樣，所以數字沒有變
 - Claude 跟 `additional` 是看過前面的結果之後才加的，要用新的案例再確認一次
@@ -140,8 +140,8 @@ python benchmarks/run_mutation_study.py execute --llm-tags claude --limit 40 --o
 python benchmarks/run_mutation_study.py baseline
 
 # 統計、圖表、故意改壞工具自己
-python benchmarks/analyze_stats_and_rrf.py
 python benchmarks/analyze_validity.py
+python benchmarks/analyze_stats_and_rrf.py  # 要用 Study 1 的 LLM 原始回答 (沒有放上 GitHub)，先重跑 gpt-oss-120b 那一行
 python benchmarks/generate_charts.py
 python benchmarks/generate_validity_charts.py
 python benchmarks/self_mutation_score.py --final --workers 8
@@ -153,7 +153,7 @@ python benchmarks/self_mutation_score.py --boundary --workers 8
 ```text
 ├── .github/workflows/ci.yml       # 每次上傳: 跑全部測試 + 重跑 3 個實驗案例
 ├── docs/
-│   ├── TEST_STRATEGY.md           # 風險、等價類、邊界值、錯誤模擬、mutation testing、修好的 28 個 bug
+│   ├── TEST_STRATEGY.md           # 風險、等價類、邊界值、測試案例設計、錯誤模擬、mutation testing、修好的 28 個 bug
 │   ├── figures/                   # 圖表
 │   └── sample_audit_logs/         # 4 份 LLM 呼叫紀錄 (沒有 key)
 ├── src/rtp_tool/

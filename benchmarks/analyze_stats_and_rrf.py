@@ -157,8 +157,17 @@ def main() -> int:
     b20_data = json.loads(b20_path.read_text(encoding="utf-8")) if b20_path.is_file() else None
     cases_meta = json.loads((REPO_ROOT / "benchmarks" / "tomlkit_cases.json").read_text(encoding="utf-8"))
 
+    audit_root = res_dir / "llm_audit"
+    no_reply = [c["case_id"] for c in main_data["cases"] if c["candidate_count"] and not list((audit_root / c["case_id"]).glob("*.json"))]
+    if no_reply:
+        # Without the replies every case would quietly score as "rule" and overwrite the stored summary.
+        print(f"No saved LLM replies in {audit_root} for: {', '.join(no_reply)}")
+        print("The replies are not in the public repository. Re-run Study 1 with gpt-oss-120b first (see README).")
+        print("Nothing was changed; the published numbers are in benchmarks/results/stats_rrf_20b_summary.json.")
+        return 2
+
     print("Evaluating Hybrid RRF (Rule + LLM-120B) across 12 cases...")
-    rrf_map = evaluate_rrf_from_logs(cases_meta, res_dir / "llm_audit")
+    rrf_map = evaluate_rrf_from_logs(cases_meta, audit_root)
 
     orig_apfd, rule_apfd, l120_apfd, rrf_apfd = [], [], [], []
     orig_rk, rule_rk, l120_rk, rrf_rk = [], [], [], []

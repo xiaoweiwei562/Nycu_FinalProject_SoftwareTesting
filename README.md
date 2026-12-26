@@ -140,8 +140,8 @@ python benchmarks/run_mutation_study.py execute --llm-tags claude --limit 40 --o
 python benchmarks/run_mutation_study.py baseline
 
 # 統計、圖表、故意改壞工具自己
-python benchmarks/analyze_stats_and_rrf.py
 python benchmarks/analyze_validity.py
+python benchmarks/analyze_stats_and_rrf.py  # 要用 Study 1 的 LLM 原始回答 (沒有放上 GitHub)，先重跑 gpt-oss-120b 那一行
 python benchmarks/generate_charts.py
 python benchmarks/generate_validity_charts.py
 python benchmarks/self_mutation_score.py --final --workers 8
